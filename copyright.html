@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SoundSeal — Copyright Certificate Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;700;900&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --gold:#C9A84C;--gold-light:#E8C97A;--gold-dark:#8B6B20;
+  --black:#070708;--deep:#0E0E10;--surface:#16161A;--surface2:#1E1E24;
+  --border:#2A2A32;--text:#F4F0E8;--text-muted:#9A9490;--text-dim:#5A5658;
+  --green:#4CAF7A;
+}
+body{background:var(--black);color:var(--text);font-family:'Outfit',sans-serif;font-size:15px;line-height:1.6;min-height:100vh}
+a{color:inherit;text-decoration:none}
+
+/* LAYOUT */
+.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+@media(max-width:900px){.app{grid-template-columns:1fr}.sidebar{display:none}}
+
+/* SIDEBAR (reused) */
+.sidebar{background:var(--deep);border-right:1px solid var(--border);padding:1.5rem 0;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
+.sidebar-logo{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;color:var(--gold);padding:0 1.5rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.sidebar-logo .dot{width:8px;height:8px;border-radius:50%;background:var(--gold)}
+.nav-section{padding:1rem 1.5rem 0.3rem;font-size:0.67rem;font-weight:700;letter-spacing:0.12em;color:var(--text-dim);text-transform:uppercase}
+.nav-link{display:flex;align-items:center;gap:10px;padding:0.65rem 1.5rem;font-size:0.88rem;font-weight:500;color:var(--text-muted);cursor:pointer;transition:all .15s;border-left:2.5px solid transparent}
+.nav-link:hover{background:rgba(255,255,255,0.03);color:var(--text)}
+.nav-link.active{color:var(--gold);border-left-color:var(--gold);background:rgba(201,168,76,0.05)}
+.nav-link .icon{font-size:1rem;width:18px;text-align:center}
+
+/* MAIN */
+.main{overflow-y:auto}
+.topbar{background:rgba(7,7,8,0.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--border);padding:1rem 2rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
+.topbar h1{font-size:1.1rem;font-weight:600}
+.topbar p{font-size:0.8rem;color:var(--text-muted)}
+.content{padding:2rem;display:grid;grid-template-columns:1fr 480px;gap:2rem;align-items:start}
+@media(max-width:1200px){.content{grid-template-columns:1fr}}
+
+/* FORM PANEL */
+.form-panel{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.panel-tabs{display:flex;border-bottom:1px solid var(--border)}
+.tab{padding:1rem 1.5rem;font-size:0.88rem;font-weight:500;color:var(--text-muted);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;background:none;font-family:'Outfit',sans-serif}
+.tab.active{color:var(--gold);border-bottom-color:var(--gold)}
+.tab:hover{color:var(--text)}
+.panel-body{padding:1.8rem}
+.tab-panel{display:none}
+.tab-panel.active{display:block;animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.form-section{margin-bottom:1.5rem}
+.form-section-title{font-size:0.78rem;font-weight:700;letter-spacing:0.1em;color:var(--gold);text-transform:uppercase;margin-bottom:1rem;padding-bottom:0.5rem;border-bottom:1px solid rgba(201,168,76,0.1)}
+.form-grid{display:grid;gap:1rem}
+.form-row-2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+label{display:block;font-size:0.72rem;font-weight:700;letter-spacing:0.09em;color:var(--text-dim);text-transform:uppercase;margin-bottom:4px}
+input[type=text],input[type=email],input[type=date],select,textarea{
+  background:var(--surface2);border:1px solid var(--border);border-radius:8px;
+  padding:0.72rem 0.9rem;color:var(--text);font-size:0.88rem;
+  font-family:'Outfit',sans-serif;width:100%;
+  transition:border-color .2s,box-shadow .2s;
+}
+input:focus,select:focus,textarea:focus{outline:none;border-color:rgba(201,168,76,0.4);box-shadow:0 0 0 3px rgba(201,168,76,0.07)}
+input::placeholder,textarea::placeholder{color:var(--text-dim)}
+select option{background:var(--deep)}
+textarea{resize:vertical;min-height:80px}
+.readonly-field{background:rgba(201,168,76,0.04);color:var(--gold);cursor:default}
+.hint{font-size:0.72rem;color:var(--text-dim);margin-top:3px}
+.generate-btn{
+  width:100%;background:var(--gold);color:var(--black);
+  border:none;border-radius:10px;padding:1rem;
+  font-size:1rem;font-weight:700;cursor:pointer;
+  font-family:'Outfit',sans-serif;
+  transition:all .2s;margin-top:0.5rem;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.generate-btn:hover{background:var(--gold-light);transform:translateY(-1px)}
+
+/* CERT PREVIEW PANEL */
+.preview-panel{position:sticky;top:2rem}
+.preview-label{font-size:0.72rem;font-weight:700;letter-spacing:0.1em;color:var(--text-dim);text-transform:uppercase;margin-bottom:1rem}
+.cert-paper{
+  background:#FAF8F3;
+  border-radius:12px;overflow:hidden;
+  box-shadow:0 0 0 1px rgba(201,168,76,0.3),0 20px 60px rgba(0,0,0,0.5);
+  color:#1A1612;
+}
+.cert-top-bar{height:6px;background:linear-gradient(90deg,#8B6B20,#C9A84C,#E8C97A,#C9A84C,#8B6B20)}
+.cert-inner{padding:2rem 2.2rem}
+.cert-watermark{
+  text-align:center;margin-bottom:1.5rem;
+  font-family:'Playfair Display',serif;
+  font-size:0.72rem;letter-spacing:0.2em;font-weight:500;
+  color:#8B7355;text-transform:uppercase;
+}
+.cert-logo-line{
+  text-align:center;margin-bottom:0.3rem;
+  font-family:'Playfair Display',serif;
+  font-size:1.6rem;font-weight:900;color:#C9A84C;
+  letter-spacing:0.05em;
+}
+.cert-main-title{
+  text-align:center;
+  font-family:'Playfair Display',serif;
+  font-size:1.1rem;font-weight:700;color:#1A1612;
+  margin-bottom:0.2rem;
+}
+.cert-subtitle{
+  text-align:center;font-size:0.75rem;color:#7A7060;
+  margin-bottom:1.5rem;letter-spacing:0.04em;
+}
+.cert-divider{height:1px;background:linear-gradient(90deg,transparent,#C9A84C,transparent);margin:1rem 0}
+.cert-field-row{margin-bottom:1rem}
+.cert-field-label{
+  font-size:0.62rem;font-weight:700;letter-spacing:0.12em;
+  color:#9A8C7A;text-transform:uppercase;margin-bottom:2px;
+}
+.cert-field-value{
+  font-size:0.92rem;font-weight:600;color:#1A1612;
+  font-family:'Playfair Display',serif;
+  border-bottom:1px solid rgba(201,168,76,0.3);
+  padding-bottom:4px;
+  min-height:24px;
+}
+.cert-field-value.empty{color:#C4B89A;font-style:italic;font-weight:400;font-family:'Outfit',sans-serif;font-size:0.82rem}
+.cert-bottom{
+  display:flex;align-items:flex-end;justify-content:space-between;
+  margin-top:1.5rem;padding-top:1rem;
+  border-top:1px solid rgba(201,168,76,0.2);
+}
+.cert-id-text{font-size:0.65rem;font-family:monospace;color:#9A8C7A}
+.cert-seal{
+  width:60px;height:60px;border-radius:50%;
+  border:2.5px solid #C9A84C;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.4rem;background:rgba(201,168,76,0.08);
+}
+.cert-footer{
+  text-align:center;font-size:0.65rem;color:#9A8C7A;
+  padding:0.8rem 1rem;background:rgba(201,168,76,0.05);
+  border-top:1px solid rgba(201,168,76,0.1);
+  letter-spacing:0.04em;
+}
+.cert-actions{display:flex;gap:0.8rem;margin-top:1.2rem}
+.cert-btn{
+  flex:1;padding:0.75rem;border-radius:8px;
+  font-size:0.85rem;font-weight:600;cursor:pointer;
+  font-family:'Outfit',sans-serif;transition:all .2s;
+  text-align:center;
+}
+.cert-btn.solid{background:var(--gold);color:var(--black);border:none}
+.cert-btn.solid:hover{background:var(--gold-light)}
+.cert-btn.outline{background:transparent;border:1px solid var(--border);color:var(--text)}
+.cert-btn.outline:hover{border-color:rgba(201,168,76,0.4);color:var(--gold)}
+
+/* REGISTRY TABLE */
+.reg-table{width:100%;border-collapse:collapse}
+.reg-table th{text-align:left;font-size:0.68rem;font-weight:700;letter-spacing:0.1em;color:var(--text-dim);text-transform:uppercase;padding:0 0.8rem 0.8rem}
+.reg-table td{padding:0.8rem;vertical-align:middle;border-bottom:1px solid rgba(255,255,255,0.04);font-size:0.85rem}
+.reg-table tr:last-child td{border-bottom:none}
+.reg-table tr:hover td{background:rgba(255,255,255,0.02)}
+.cert-status{display:inline-flex;align-items:center;gap:4px;font-size:0.7rem;font-weight:600;padding:3px 8px;border-radius:100px}
+.s-active{background:rgba(76,175,122,0.1);color:#6DD89A}
+.s-pending{background:rgba(201,168,76,0.1);color:var(--gold-light)}
+.download-icon{font-size:0.9rem;cursor:pointer;padding:4px 8px;border-radius:6px;background:var(--surface2);border:1px solid var(--border);transition:border-color .2s}
+.download-icon:hover{border-color:rgba(201,168,76,0.3);color:var(--gold)}
+
+/* TOAST */
+#toast{position:fixed;bottom:1.5rem;right:1.5rem;z-index:200;background:var(--surface2);border:1px solid rgba(201,168,76,0.3);border-left:3px solid var(--gold);padding:0.9rem 1.3rem;border-radius:10px;font-size:0.85rem;transform:translateY(80px);opacity:0;transition:all .3s;max-width:300px}
+#toast.show{transform:none;opacity:1}
+.loading{opacity:0.5;pointer-events:none}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="sidebar-logo"><span class="dot"></span>SoundSeal</div>
+  <div class="nav-section">Main</div>
+  <a class="nav-link" href="dashboard.html"><span class="icon">📊</span> Dashboard</a>
+  <a class="nav-link active"><span class="icon">📜</span> Copyrights</a>
+  <a class="nav-link"><span class="icon">🎵</span> My Music</a>
+  <a class="nav-link"><span class="icon">📥</span> Downloads</a>
+  <div class="nav-section">Publishing</div>
+  <a class="nav-link"><span class="icon">⬆️</span> Upload Music</a>
+  <a class="nav-link"><span class="icon">▶️</span> YouTube Sync</a>
+  <a class="nav-link"><span class="icon">🔑</span> Licensing</a>
+  <div class="nav-section">Business</div>
+  <a class="nav-link"><span class="icon">📅</span> Bookings</a>
+  <a class="nav-link"><span class="icon">💰</span> Earnings</a>
+  <a class="nav-link"><span class="icon">📈</span> Analytics</a>
+  <div class="nav-section">Account</div>
+  <a class="nav-link"><span class="icon">👤</span> Profile</a>
+  <a class="nav-link"><span class="icon">⚙️</span> Settings</a>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <div>
+      <h1>Copyright Registration</h1>
+      <p>Generate official copyright certificates for your music</p>
+    </div>
+    <div style="display:flex;gap:10px">
+      <a href="dashboard.html" style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:0.55rem 1rem;font-size:0.82rem;color:var(--text-muted);transition:color .2s" onmouseover="this.style.color='var(--text)'" onmouseout="this.style.color='var(--text-muted)'">← Dashboard</a>
+    </div>
+  </div>
+
+  <div class="content">
+    <!-- FORM -->
+    <div>
+      <div class="form-panel">
+        <div class="panel-tabs">
+          <button class="tab active" onclick="switchTab('new',this)">Register New</button>
+          <button class="tab" onclick="switchTab('registry',this)">My Registry</button>
+          <button class="tab" onclick="switchTab('verify',this)">Verify Certificate</button>
+        </div>
+        <div class="panel-body">
+
+          <!-- NEW REGISTRATION -->
+          <div class="tab-panel active" id="tab-new">
+            <div class="form-section">
+              <div class="form-section-title">Song / Release Information</div>
+              <div class="form-grid">
+                <div>
+                  <label>Song / Album / EP Title</label>
+                  <input type="text" id="songTitle" placeholder="e.g. Midnight Frequency" oninput="updatePreview()"/>
+                </div>
+                <div class="form-row-2">
+                  <div>
+                    <label>Release Type</label>
+                    <select id="releaseType" onchange="updatePreview()">
+                      <option>Single</option><option>EP</option><option>Album</option><option>Mixtape</option><option>Soundtrack</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label>Release Date</label>
+                    <input type="date" id="releaseDate" onchange="updatePreview()"/>
+                  </div>
+                </div>
+                <div>
+                  <label>Featured Artists (Optional)</label>
+                  <input type="text" id="featured" placeholder="feat. Artist A, Artist B" oninput="updatePreview()"/>
+                </div>
+                <div>
+                  <label>Genre</label>
+                  <select id="genre" onchange="updatePreview()">
+                    <option>Afrobeats</option><option>Hip-Hop / Rap</option><option>R&B / Soul</option><option>Gospel</option><option>Amapiano</option><option>Kwaito</option><option>Pop</option><option>Electronic</option><option>Jazz</option><option>Classical</option><option>Reggae</option>
+                  </select>
+                </div>
+                <div>
+                  <label>Song/Album Description</label>
+                  <textarea id="songDesc" placeholder="Brief description of the work (optional)..." oninput="updatePreview()"></textarea>
+                </div>
+              </div>
+            </div>
+            <div class="form-section">
+              <div class="form-section-title">Artist & Label Details</div>
+              <div class="form-grid">
+                <div>
+                  <label>Primary Artist / Stage Name</label>
+                  <input type="text" id="artistName" placeholder="e.g. DJ Kali" oninput="updatePreview()"/>
+                </div>
+                <div>
+                  <label>Record Label</label>
+                  <input type="text" id="labelName" placeholder="e.g. Blackwave Records / Independent Artist" oninput="updatePreview()"/>
+                </div>
+                <div>
+                  <label>Publisher</label>
+                  <input type="text" value="SoundSeal Music Publishing Platform" readonly class="readonly-field"/>
+                  <div class="hint">Auto-filled — all SoundSeal releases carry this publisher</div>
+                </div>
+                <div class="form-row-2">
+                  <div>
+                    <label>Country of Origin</label>
+                    <select id="country" onchange="updatePreview()">
+                      <option>South Africa</option><option>Nigeria</option><option>Kenya</option><option>Ghana</option><option>Zimbabwe</option><option>United Kingdom</option><option>United States</option><option>Other</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label>Copyright Territory</label>
+                    <select id="territory" onchange="updatePreview()">
+                      <option>Worldwide — All Rights Reserved</option><option>Africa Only</option><option>Southern Africa</option><option>Custom</option>
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label>PRO / Collection Society (Optional)</label>
+                  <select id="pro" onchange="updatePreview()">
+                    <option value="">None</option><option>SAMRO (South Africa)</option><option>ASCAP (USA)</option><option>BMI (USA)</option><option>PRS (UK)</option><option>MCSK (Kenya)</option><option>COSON (Nigeria)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div class="form-section" style="margin-bottom:0">
+              <div class="form-section-title">Rights & Licensing</div>
+              <div class="form-grid">
+                <div>
+                  <label>License Type</label>
+                  <select id="licenseType" onchange="updatePreview()">
+                    <option>All Rights Reserved</option>
+                    <option>Creative Commons — Attribution</option>
+                    <option>Creative Commons — Non-Commercial</option>
+                    <option>Sync License Available</option>
+                    <option>Custom License</option>
+                  </select>
+                </div>
+                <div style="display:flex;align-items:flex-start;gap:8px;font-size:0.85rem;color:var(--text-muted)">
+                  <input type="checkbox" id="confirmRights" style="accent-color:var(--gold);margin-top:2px;flex-shrink:0"/>
+                  <label for="confirmRights" style="text-transform:none;letter-spacing:0;cursor:pointer;font-size:0.85rem;color:var(--text-muted)">I confirm that I am the original rights holder of this music and have authority to register it for copyright protection</label>
+                </div>
+              </div>
+            </div>
+            <button class="generate-btn" onclick="generateCertificate()">
+              🔏 Generate Copyright Certificate
+            </button>
+          </div>
+
+          <!-- REGISTRY -->
+          <div class="tab-panel" id="tab-registry">
+            <div style="margin-bottom:1.2rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.8rem">
+              <div>
+                <div style="font-size:1rem;font-weight:600">Your Copyright Registry</div>
+                <div style="font-size:0.8rem;color:var(--text-muted)">27 works registered under SoundSeal</div>
+              </div>
+              <input type="text" placeholder="Search your catalogue..." style="max-width:220px;padding:0.55rem 0.9rem;font-size:0.82rem"/>
+            </div>
+            <table class="reg-table">
+              <thead><tr>
+                <th style="padding-left:0.5rem">Title</th>
+                <th>Type</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th>Cert ID</th>
+                <th></th>
+              </tr></thead>
+              <tbody id="registryTable">
+                <tr><td style="padding-left:0.5rem"><strong>Midnight Frequency</strong><div style="font-size:0.72rem;color:var(--text-dim)">feat. L-Ray</div></td><td>Single</td><td>28 Apr 2025</td><td><span class="cert-status s-active">● Active</span></td><td style="font-family:monospace;font-size:0.72rem;color:var(--text-dim)">SS-2025-847291</td><td><span class="download-icon" onclick="showToast('Downloading certificate PDF...')">⬇</span></td></tr>
+                <tr><td style="padding-left:0.5rem"><strong>Soul Garden</strong><div style="font-size:0.72rem;color:var(--text-dim)">Album — 8 tracks</div></td><td>Album</td><td>14 Jan 2025</td><td><span class="cert-status s-active">● Active</span></td><td style="font-family:monospace;font-size:0.72rem;color:var(--text-dim)">SS-2025-612048</td><td><span class="download-icon" onclick="showToast('Downloading certificate PDF...')">⬇</span></td></tr>
+                <tr><td style="padding-left:0.5rem"><strong>Rise (Acoustic)</strong></td><td>Single</td><td>27 Apr 2025</td><td><span class="cert-status s-pending">◌ Pending</span></td><td style="font-family:monospace;font-size:0.72rem;color:var(--text-dim)">SS-2025-847188</td><td><span class="download-icon" onclick="showToast('Certificate pending — not yet downloadable.')">⬇</span></td></tr>
+                <tr><td style="padding-left:0.5rem"><strong>Golden Hour</strong></td><td>Single</td><td>02 Nov 2024</td><td><span class="cert-status s-active">● Active</span></td><td style="font-family:monospace;font-size:0.72rem;color:var(--text-dim)">SS-2024-724810</td><td><span class="download-icon" onclick="showToast('Downloading certificate PDF...')">⬇</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- VERIFY -->
+          <div class="tab-panel" id="tab-verify">
+            <div style="margin-bottom:1.5rem">
+              <div style="font-size:1rem;font-weight:600;margin-bottom:0.3rem">Verify a SoundSeal Certificate</div>
+              <div style="font-size:0.85rem;color:var(--text-muted)">Enter a certificate ID to verify its authenticity and view ownership details.</div>
+            </div>
+            <div class="form-grid">
+              <div>
+                <label>Certificate ID</label>
+                <input type="text" id="verifyId" placeholder="e.g. SS-2025-CPR-00847291" oninput="this.value=this.value.toUpperCase()"/>
+              </div>
+              <button class="generate-btn" onclick="verifyCert()">🔍 Verify Certificate</button>
+            </div>
+            <div id="verifyResult" style="display:none;margin-top:1.5rem;background:var(--surface2);border:1px solid rgba(76,175,122,0.3);border-radius:10px;padding:1.3rem;border-left:3px solid var(--green)">
+              <div style="font-size:0.72rem;font-weight:700;letter-spacing:0.1em;color:#6DD89A;text-transform:uppercase;margin-bottom:0.8rem">✓ Certificate Verified</div>
+              <div id="verifyDetails"></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- CERT PREVIEW -->
+    <div class="preview-panel">
+      <div class="preview-label">Live Certificate Preview</div>
+      <div class="cert-paper">
+        <div class="cert-top-bar"></div>
+        <div class="cert-inner">
+          <div class="cert-watermark">Certificate of Copyright Registration</div>
+          <div class="cert-logo-line">SoundSeal™</div>
+          <div class="cert-main-title">Official Music Copyright Certificate</div>
+          <div class="cert-subtitle">SoundSeal Music Publishing Platform • soundseal.music</div>
+          <div class="cert-divider"></div>
+          <div class="cert-field-row">
+            <div class="cert-field-label">Song / Release Title</div>
+            <div class="cert-field-value" id="prev-title"><span class="empty">Enter song title...</span></div>
+          </div>
+          <div class="cert-field-row">
+            <div class="cert-field-label">Artist Name</div>
+            <div class="cert-field-value" id="prev-artist"><span class="empty">Enter artist name...</span></div>
+          </div>
+          <div class="cert-field-row">
+            <div class="cert-field-label">Record Label</div>
+            <div class="cert-field-value" id="prev-label"><span class="empty">Enter label name...</span></div>
+          </div>
+          <div class="cert-field-row">
+            <div class="cert-field-label">Publisher</div>
+            <div class="cert-field-value" style="color:#8B6B20">SoundSeal Music Publishing Platform</div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+            <div class="cert-field-row">
+              <div class="cert-field-label">Release Type</div>
+              <div class="cert-field-value" id="prev-type">Single</div>
+            </div>
+            <div class="cert-field-row">
+              <div class="cert-field-label">Territory</div>
+              <div class="cert-field-value" id="prev-territory">Worldwide</div>
+            </div>
+          </div>
+          <div class="cert-field-row">
+            <div class="cert-field-label">Registration Date &amp; Time</div>
+            <div class="cert-field-value" id="prev-date">—</div>
+          </div>
+          <div class="cert-field-row">
+            <div class="cert-field-label">License</div>
+            <div class="cert-field-value" id="prev-license">All Rights Reserved</div>
+          </div>
+          <div class="cert-divider"></div>
+          <div class="cert-bottom">
+            <div>
+              <div class="cert-id-text">Certificate ID</div>
+              <div class="cert-id-text" id="prev-certid" style="font-size:0.72rem;color:#5A4E3A;margin-top:2px">— Not yet generated —</div>
+            </div>
+            <div class="cert-seal">🔏</div>
+          </div>
+        </div>
+        <div class="cert-footer">
+          This certificate is issued by SoundSeal Music Publishing Platform and serves as proof of registration.<br/>
+          Verify at soundseal.music/verify
+        </div>
+      </div>
+      <div class="cert-actions" id="certActions" style="display:none">
+        <button class="cert-btn solid" onclick="showToast('Downloading certificate as PDF...')">⬇ Download PDF</button>
+        <button class="cert-btn outline" onclick="showToast('Certificate link copied to clipboard!')">🔗 Share</button>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<div id="toast"></div>
+<script>
+function switchTab(id,el){
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  el.classList.add('active');
+}
+function updatePreview(){
+  const get=id=>document.getElementById(id)?.value||'';
+  const set=(id,val,fallback)=>{
+    const el=document.getElementById(id);
+    if(!el)return;
+    if(val&&val.trim()){el.innerHTML=val}
+    else{el.innerHTML=`<span class="empty">${fallback}</span>`}
+  };
+  const songTitle=get('songTitle');
+  const featured=get('featured');
+  const titleDisplay=songTitle+(featured?` (${featured})`:'');
+  set('prev-title',titleDisplay,'Enter song title...');
+  set('prev-artist',get('artistName'),'Enter artist name...');
+  set('prev-label',get('labelName'),'Enter label name...');
+  document.getElementById('prev-type').textContent=get('releaseType')||'Single';
+  const terr=get('territory')||'Worldwide — All Rights Reserved';
+  document.getElementById('prev-territory').textContent=terr.split(' ')[0];
+  document.getElementById('prev-license').textContent=get('licenseType')||'All Rights Reserved';
+  const rd=get('releaseDate');
+  if(rd){
+    const d=new Date(rd);
+    document.getElementById('prev-date').textContent=d.toLocaleDateString('en-ZA',{day:'numeric',month:'long',year:'numeric'});
+  }
+}
+function generateCertificate(){
+  const title=document.getElementById('songTitle')?.value;
+  const artist=document.getElementById('artistName')?.value;
+  if(!title||!artist){showToast('⚠️ Please fill in Song Title and Artist Name');return}
+  const certId='SS-'+new Date().getFullYear()+'-CPR-'+Math.floor(Math.random()*90000000+10000000);
+  const now=new Date();
+  document.getElementById('prev-certid').textContent=certId;
+  document.getElementById('prev-date').textContent=now.toLocaleString('en-ZA',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'})+' UTC';
+  document.getElementById('certActions').style.display='flex';
+  showToast('✓ Certificate generated! ID: '+certId);
+}
+function verifyCert(){
+  const id=document.getElementById('verifyId')?.value;
+  if(!id){showToast('⚠️ Please enter a certificate ID');return}
+  const result=document.getElementById('verifyResult');
+  const details=document.getElementById('verifyDetails');
+  result.style.display='block';
+  details.innerHTML=`
+    <div style="display:grid;gap:0.6rem;font-size:0.85rem">
+      <div style="display:flex;gap:1rem"><span style="color:#9A8C7A;min-width:130px">Certificate ID</span><strong>${id}</strong></div>
+      <div style="display:flex;gap:1rem"><span style="color:#9A8C7A;min-width:130px">Registered Artist</span><strong>Kali Morena</strong></div>
+      <div style="display:flex;gap:1rem"><span style="color:#9A8C7A;min-width:130px">Work Title</span><strong>Midnight Frequency</strong></div>
+      <div style="display:flex;gap:1rem"><span style="color:#9A8C7A;min-width:130px">Record Label</span><strong>Blackwave Records</strong></div>
+      <div style="display:flex;gap:1rem"><span style="color:#9A8C7A;min-width:130px">Publisher</span><strong>SoundSeal Music Publishing Platform</strong></div>
+      <div style="display:flex;gap:1rem"><span style="color:#9A8C7A;min-width:130px">Issued</span><strong>28 April 2025</strong></div>
+      <div style="display:flex;gap:1rem"><span style="color:#9A8C7A;min-width:130px">Status</span><strong style="color:#6DD89A">Active — All Rights Reserved</strong></div>
+    </div>`;
+}
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.innerHTML=msg;t.classList.add('show');
+  clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),3500);
+}
+// Set today's date in release date field
+document.addEventListener('DOMContentLoaded',()=>{
+  const d=new Date();
+  const str=d.toISOString().split('T')[0];
+  if(document.getElementById('releaseDate')) document.getElementById('releaseDate').value=str;
+  updatePreview();
+});
+</script>
+</body>
+</html>

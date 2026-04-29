@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SoundSeal — Distribution Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --gold:#C9A84C;--gold-light:#E8C97A;--gold-dark:#8B6B20;
+  --black:#070708;--deep:#0E0E10;--surface:#16161A;--surface2:#1E1E24;
+  --surface3:#232329;--border:#2A2A32;--text:#F4F0E8;
+  --text-muted:#9A9490;--text-dim:#5A5658;
+  --green:#4CAF7A;--red:#E05555;--blue:#4C8FCA;--purple:#8B5CF6;
+}
+body{background:var(--black);color:var(--text);font-family:'Outfit',sans-serif;font-size:15px;line-height:1.6;min-height:100vh}
+a{color:inherit;text-decoration:none}
+button{font-family:'Outfit',sans-serif}
+
+/* APP LAYOUT */
+.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+@media(max-width:960px){.app{grid-template-columns:1fr}.sidebar{display:none}}
+
+/* SIDEBAR */
+.sidebar{
+  background:var(--deep);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  padding:1.5rem 0;position:sticky;top:0;height:100vh;overflow-y:auto;
+}
+.sidebar-logo{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;color:var(--gold);padding:0 1.5rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.sidebar-logo .dot{width:8px;height:8px;border-radius:50%;background:var(--gold)}
+.artist-mini{padding:1.2rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.mini-avatar{width:38px;height:38px;border-radius:50%;background:rgba(201,168,76,0.15);border:1.5px solid rgba(201,168,76,0.3);display:flex;align-items:center;justify-content:center;font-size:0.9rem;font-weight:700;color:var(--gold);flex-shrink:0}
+.mini-name{font-size:0.88rem;font-weight:600}
+.mini-plan{font-size:0.72rem;color:var(--gold);background:rgba(201,168,76,0.1);padding:2px 8px;border-radius:100px;display:inline-block;margin-top:1px}
+.nav-section{padding:1rem 1.5rem 0.3rem;font-size:0.67rem;font-weight:700;letter-spacing:0.12em;color:var(--text-dim);text-transform:uppercase}
+.nav-link{display:flex;align-items:center;gap:10px;padding:0.65rem 1.5rem;font-size:0.88rem;font-weight:500;color:var(--text-muted);cursor:pointer;transition:all .15s;border-left:2.5px solid transparent}
+.nav-link:hover{background:rgba(255,255,255,0.03);color:var(--text)}
+.nav-link.active{color:var(--gold);border-left-color:var(--gold);background:rgba(201,168,76,0.05)}
+.nav-link .icon{font-size:1rem;width:18px;text-align:center}
+.nav-link .badge{margin-left:auto;background:var(--gold);color:var(--black);font-size:0.65rem;font-weight:700;padding:2px 6px;border-radius:100px}
+.sidebar-bottom{margin-top:auto;padding:1.2rem 1.5rem;border-top:1px solid var(--border)}
+
+/* MAIN */
+.main{overflow-y:auto}
+.topbar{background:rgba(7,7,8,0.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);padding:1rem 2rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:20}
+.topbar h1{font-size:1.1rem;font-weight:600}
+.topbar p{font-size:0.8rem;color:var(--text-muted)}
+.topbar-right{display:flex;align-items:center;gap:0.8rem}
+.icon-btn{width:36px;height:36px;border-radius:8px;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:1rem;cursor:pointer}
+.topbar-avatar{width:36px;height:36px;border-radius:50%;background:rgba(201,168,76,0.15);border:1.5px solid rgba(201,168,76,0.3);display:flex;align-items:center;justify-content:center;font-size:0.85rem;font-weight:700;color:var(--gold)}
+.content{padding:2rem}
+
+/* HERO BANNER */
+.dist-hero{
+  background:linear-gradient(135deg,rgba(201,168,76,0.07) 0%,rgba(139,92,246,0.05) 50%,rgba(76,143,202,0.05) 100%);
+  border:1px solid rgba(201,168,76,0.15);
+  border-radius:18px;
+  padding:2.2rem 2.5rem;
+  margin-bottom:2rem;
+  display:flex;align-items:center;justify-content:space-between;gap:2rem;
+  flex-wrap:wrap;
+  position:relative;overflow:hidden;
+}
+.dist-hero::before{
+  content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(45deg,transparent,transparent 30px,rgba(201,168,76,0.015) 30px,rgba(201,168,76,0.015) 31px);
+}
+.dist-hero-text{position:relative}
+.dist-hero-text h2{font-family:'Playfair Display',serif;font-size:1.7rem;font-weight:700;margin-bottom:0.4rem}
+.dist-hero-text h2 em{font-style:normal;color:var(--gold)}
+.dist-hero-text p{font-size:0.9rem;color:var(--text-muted);max-width:500px}
+.dist-hero-stats{display:flex;gap:2rem;position:relative;flex-wrap:wrap}
+.dist-stat .num{font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:700;color:var(--gold)}
+.dist-stat .lbl{font-size:0.72rem;color:var(--text-dim);letter-spacing:0.06em;text-transform:uppercase}
+
+/* SECTION TITLE */
+.sec-title{font-size:0.75rem;font-weight:700;letter-spacing:0.12em;color:var(--text-dim);text-transform:uppercase;margin-bottom:1.2rem;display:flex;align-items:center;gap:0.8rem}
+.sec-title::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* PLATFORM GRID */
+.platforms-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:1.2rem;margin-bottom:2.5rem}
+
+/* PLATFORM CARD */
+.platform-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:1.4rem 1.5rem;
+  transition:border-color .2s,transform .15s;
+  position:relative;
+  overflow:hidden;
+}
+.platform-card:hover{border-color:rgba(255,255,255,0.08);transform:translateY(-1px)}
+.platform-card.connected{border-color:rgba(76,175,122,0.25)}
+.platform-card.connected::before{
+  content:'';
+  position:absolute;top:0;left:0;right:0;height:2px;
+  background:var(--platform-color,var(--green));
+}
+.platform-card.not-connected{opacity:0.85}
+
+.platform-top{display:flex;align-items:center;gap:12px;margin-bottom:1.1rem}
+.platform-logo{
+  width:44px;height:44px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.4rem;flex-shrink:0;
+  background:var(--platform-bg,rgba(255,255,255,0.06));
+  border:1px solid rgba(255,255,255,0.06);
+}
+.platform-info{flex:1}
+.platform-name{font-size:0.95rem;font-weight:700}
+.platform-type{font-size:0.72rem;color:var(--text-dim)}
+.platform-status{
+  display:flex;align-items:center;gap:5px;
+  font-size:0.72rem;font-weight:600;letter-spacing:0.04em;
+  padding:4px 10px;border-radius:100px;
+  flex-shrink:0;
+}
+.ps-connected{background:rgba(76,175,122,0.12);color:#6DD89A}
+.ps-notconnected{background:rgba(255,255,255,0.06);color:var(--text-dim)}
+.ps-dot{width:6px;height:6px;border-radius:50%}
+.ps-connected .ps-dot{background:#6DD89A}
+.ps-notconnected .ps-dot{background:var(--text-dim)}
+
+.platform-stats{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:0.5rem;margin-bottom:1.1rem;
+}
+.plat-stat-item{background:var(--surface2);border-radius:8px;padding:0.6rem 0.7rem}
+.plat-stat-val{font-size:0.88rem;font-weight:700}
+.plat-stat-lbl{font-size:0.65rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.06em}
+.plat-stat-empty{color:var(--text-dim);font-size:0.78rem}
+
+.platform-desc{font-size:0.8rem;color:var(--text-muted);margin-bottom:1.1rem;line-height:1.5}
+
+.platform-toggle-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:0.8rem}
+.toggle-label{font-size:0.8rem;font-weight:500}
+.toggle-sublabel{font-size:0.7rem;color:var(--text-dim)}
+
+/* TOGGLE SWITCH */
+.toggle{
+  width:42px;height:22px;border-radius:100px;
+  position:relative;cursor:pointer;border:none;
+  transition:background .2s;flex-shrink:0;
+}
+.toggle.on{background:var(--green)}
+.toggle.off{background:var(--border)}
+.toggle::after{
+  content:'';position:absolute;top:3px;
+  width:16px;height:16px;border-radius:50%;background:white;
+  transition:left .2s;
+}
+.toggle.on::after{left:23px}
+.toggle.off::after{left:3px}
+
+.platform-btn{
+  width:100%;padding:0.65rem;border-radius:8px;
+  font-size:0.85rem;font-weight:600;cursor:pointer;
+  transition:all .2s;border:none;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+}
+.pb-connect{background:var(--gold);color:var(--black)}
+.pb-connect:hover{background:var(--gold-light)}
+.pb-disconnect{background:rgba(201,76,76,0.1);border:1px solid rgba(201,76,76,0.2);color:#E08080}
+.pb-disconnect:hover{background:rgba(201,76,76,0.18)}
+.pb-manage{background:var(--surface2);border:1px solid var(--border);color:var(--text)}
+.pb-manage:hover{border-color:rgba(201,168,76,0.3);color:var(--gold)}
+
+/* AUTO-RELEASE RULES */
+.rules-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:14px;
+  padding:1.5rem;margin-bottom:2rem;
+}
+.rules-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.2rem}
+.rules-title{font-size:1rem;font-weight:600}
+.rules-grid{display:grid;gap:0.8rem}
+.rule-item{
+  background:var(--surface2);border:1px solid var(--border);border-radius:10px;
+  padding:1rem 1.1rem;
+  display:flex;align-items:center;gap:1rem;
+}
+.rule-icon{
+  width:36px;height:36px;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1rem;flex-shrink:0;
+}
+.rule-info{flex:1}
+.rule-name{font-size:0.9rem;font-weight:600;margin-bottom:1px}
+.rule-desc{font-size:0.75rem;color:var(--text-muted)}
+.rule-delay{
+  background:var(--surface);border:1px solid var(--border);border-radius:6px;
+  padding:4px 10px;font-size:0.78rem;color:var(--text-muted);
+  cursor:pointer;transition:border-color .2s;flex-shrink:0;
+}
+.rule-delay:hover{border-color:rgba(201,168,76,0.3);color:var(--gold)}
+
+/* RELEASE HISTORY */
+.history-card{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:2rem}
+.history-header{padding:1.2rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.history-table{width:100%;border-collapse:collapse}
+.history-table th{text-align:left;font-size:0.68rem;font-weight:700;letter-spacing:0.1em;color:var(--text-dim);text-transform:uppercase;padding:0.8rem 1.2rem}
+.history-table td{padding:0.85rem 1.2rem;border-bottom:1px solid rgba(255,255,255,0.04);font-size:0.85rem;vertical-align:middle}
+.history-table tr:last-child td{border-bottom:none}
+.history-table tr:hover td{background:rgba(255,255,255,0.015)}
+.dist-badges{display:flex;gap:5px;flex-wrap:wrap}
+.dist-badge{
+  font-size:0.65rem;font-weight:600;
+  padding:3px 8px;border-radius:100px;
+  border:1px solid rgba(255,255,255,0.1);
+  white-space:nowrap;
+}
+.dist-status{display:inline-flex;align-items:center;gap:4px;font-size:0.72rem;font-weight:600;padding:3px 8px;border-radius:100px}
+.ds-live{background:rgba(76,175,122,0.1);color:#6DD89A}
+.ds-pending{background:rgba(201,168,76,0.1);color:var(--gold-light)}
+.ds-failed{background:rgba(201,76,76,0.1);color:#E08080}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.75);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:100;opacity:0;pointer-events:none;transition:opacity .2s}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:0;width:90%;max-width:480px;transform:translateY(24px);transition:transform .25s;overflow:hidden}
+.modal-overlay.open .modal{transform:none}
+.modal-top{padding:1.5rem 1.8rem;border-bottom:1px solid var(--border)}
+.modal-platform{display:flex;align-items:center;gap:12px;margin-bottom:1rem}
+.modal-plat-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.6rem}
+.modal-title{font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:700}
+.modal-sub{font-size:0.82rem;color:var(--text-muted)}
+.modal-body{padding:1.5rem 1.8rem;display:grid;gap:1rem}
+.modal-label{font-size:0.72rem;font-weight:700;letter-spacing:0.09em;color:var(--text-dim);text-transform:uppercase;display:block;margin-bottom:4px}
+.modal-input{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:0.72rem 0.9rem;color:var(--text);font-size:0.88rem;font-family:'Outfit',sans-serif;transition:border-color .2s}
+.modal-input:focus{outline:none;border-color:rgba(201,168,76,0.4)}
+.modal-input::placeholder{color:var(--text-dim)}
+.modal-footer{padding:1rem 1.8rem;border-top:1px solid var(--border);display:flex;gap:0.8rem;justify-content:flex-end}
+.modal-cancel{background:transparent;border:1px solid var(--border);color:var(--text-muted);border-radius:8px;padding:0.65rem 1.2rem;font-size:0.88rem;cursor:pointer}
+.modal-confirm{background:var(--gold);color:var(--black);border:none;border-radius:8px;padding:0.65rem 1.5rem;font-size:0.88rem;font-weight:700;cursor:pointer}
+.oauth-btn{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:0.85rem;font-size:0.9rem;font-weight:600;cursor:pointer;color:var(--text);display:flex;align-items:center;justify-content:center;gap:10px;transition:border-color .2s}
+.oauth-btn:hover{border-color:rgba(201,168,76,0.4)}
+
+/* TOAST */
+#toast{position:fixed;bottom:1.5rem;right:1.5rem;z-index:200;background:var(--surface2);border:1px solid rgba(201,168,76,0.3);border-left:3px solid var(--gold);padding:0.9rem 1.3rem;border-radius:10px;font-size:0.85rem;transform:translateY(80px);opacity:0;transition:all .3s;max-width:320px;line-height:1.5}
+#toast.show{transform:none;opacity:1}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo"><span class="dot"></span>SoundSeal</div>
+  <div class="artist-mini">
+    <div class="mini-avatar">KM</div>
+    <div><div class="mini-name">Kali Morena</div><div class="mini-plan">Artist Plan</div></div>
+  </div>
+  <div class="nav-section">Main</div>
+  <a class="nav-link" href="dashboard.html"><span class="icon">📊</span> Dashboard</a>
+  <a class="nav-link"><span class="icon">🎵</span> My Music</a>
+  <a class="nav-link" href="copyright.html"><span class="icon">📜</span> Copyrights</a>
+  <a class="nav-link"><span class="icon">📥</span> Downloads</a>
+  <div class="nav-section">Publishing</div>
+  <a class="nav-link" href="upload.html"><span class="icon">⬆️</span> Upload Music</a>
+  <a class="nav-link active"><span class="icon">🌐</span> Distribution Hub</a>
+  <a class="nav-link"><span class="icon">🔑</span> Licensing</a>
+  <div class="nav-section">Business</div>
+  <a class="nav-link"><span class="icon">📅</span> Bookings <span class="badge" style="background:var(--red)">3</span></a>
+  <a class="nav-link"><span class="icon">💰</span> Earnings</a>
+  <a class="nav-link"><span class="icon">📈</span> Analytics</a>
+  <div class="nav-section">Account</div>
+  <a class="nav-link"><span class="icon">👤</span> Profile</a>
+  <a class="nav-link"><span class="icon">⚙️</span> Settings</a>
+  <a class="nav-link" href="index.html"><span class="icon">🌍</span> Public Page</a>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div>
+      <h1>Distribution Hub</h1>
+      <p>Connect your platforms — release everywhere, instantly</p>
+    </div>
+    <div class="topbar-right">
+      <div class="icon-btn">🔔</div>
+      <div class="topbar-avatar">KM</div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- HERO -->
+    <div class="dist-hero">
+      <div class="dist-hero-text">
+        <h2>Release Once.<br/><em>Reach Everywhere.</em></h2>
+        <p>Connect your streaming accounts and distribution platforms. When you publish music on SoundSeal, it automatically goes live on all your connected platforms — simultaneously, with full copyright metadata embedded.</p>
+      </div>
+      <div class="dist-hero-stats">
+        <div class="dist-stat"><div class="num">4</div><div class="lbl">Connected</div></div>
+        <div class="dist-stat"><div class="num">8</div><div class="lbl">Platforms</div></div>
+        <div class="dist-stat"><div class="num">27</div><div class="lbl">Releases Synced</div></div>
+      </div>
+    </div>
+
+    <!-- CONNECTED PLATFORMS -->
+    <div class="sec-title">Connected Platforms</div>
+    <div class="platforms-grid">
+
+      <!-- YOUTUBE -->
+      <div class="platform-card connected" style="--platform-color:#FF4444;--platform-bg:rgba(255,68,68,0.1)">
+        <div class="platform-top">
+          <div class="platform-logo">▶</div>
+          <div class="platform-info">
+            <div class="platform-name">YouTube</div>
+            <div class="platform-type">Video & Music Platform</div>
+          </div>
+          <div class="platform-status ps-connected"><div class="ps-dot"></div>Connected</div>
+        </div>
+        <div class="platform-stats">
+          <div class="plat-stat-item"><div class="plat-stat-val">48.2K</div><div class="plat-stat-lbl">Views</div></div>
+          <div class="plat-stat-item"><div class="plat-stat-val">1,240</div><div class="plat-stat-lbl">Subs</div></div>
+          <div class="plat-stat-item"><div class="plat-stat-val">27</div><div class="plat-stat-lbl">Videos</div></div>
+        </div>
+        <div class="platform-toggle-row">
+          <div><div class="toggle-label">Auto-publish new releases</div><div class="toggle-sublabel">Releases go live on YouTube simultaneously</div></div>
+          <button class="toggle on" id="yt-toggle" onclick="togglePlatform(this,'YouTube')"></button>
+        </div>
+        <div class="platform-toggle-row">
+          <div><div class="toggle-label">Auto-generate waveform video</div><div class="toggle-sublabel">Animated cover art + audio visual</div></div>
+          <button class="toggle on" onclick="togglePlatform(this,'YouTube waveform')"></button>
+        </div>
+        <button class="platform-btn pb-manage" onclick="showToast('Opening YouTube channel settings...')">⚙ Manage Connection</button>
+      </div>
+
+      <!-- SPOTIFY -->
+      <div class="platform-card connected" style="--platform-color:#1DB954;--platform-bg:rgba(29,185,84,0.1)">
+        <div class="platform-top">
+          <div class="platform-logo">🎵</div>
+          <div class="platform-info">
+            <div class="platform-name">Spotify for Artists</div>
+            <div class="platform-type">Music Streaming</div>
+          </div>
+          <div class="platform-status ps-connected"><div class="ps-dot"></div>Connected</div>
+        </div>
+        <div class="platform-stats">
+          <div class="plat-stat-item"><div class="plat-stat-val">22.1K</div><div class="plat-stat-lbl">Streams</div></div>
+          <div class="plat-stat-item"><div class="plat-stat-val">847</div><div class="plat-stat-lbl">Followers</div></div>
+          <div class="plat-stat-item"><div class="plat-stat-val">12</div><div class="plat-stat-lbl">Tracks</div></div>
+        </div>
+        <div class="platform-toggle-row">
+          <div><div class="toggle-label">Auto-distribute new releases</div><div class="toggle-sublabel">Music submitted to Spotify within 24h</div></div>
+          <button class="toggle on" onclick="togglePlatform(this,'Spotify')"></button>
+        </div>
+        <div class="platform-toggle-row">
+          <div><div class="toggle-label">Request playlist pitching</div><div class="toggle-sublabel">Submit new releases for editorial consideration</div></div>
+          <button class="toggle off" onclick="togglePlatform(this,'Spotify playlist pitching')"></button>
+        </div>
+        <button class="platform-btn pb-manage" onclick="showToast('Opening Spotify for Artists settings...')">⚙ Manage Connection</button>
+      </div>
+
+      <!-- APPLE MUSIC -->
+      <div class="platform-card connected" style="--platform-color:#FC3C44;--platform-bg:rgba(252,60,68,0.1)">
+        <div class="platform-top">
+          <div class="platform-logo">🎼</div>
+          <div class="platform-info">
+            <div class="platform-name">Apple Music</div>
+            <div class="platform-type">Music Streaming</div>
+          </div>
+          <div class="platform-status ps-connected"><div class="ps-dot"></div>Connected</div>
+        </div>
+        <div class="platform-stats">
+          <div class="plat-stat-item"><div class="plat-stat-val">8.9K</div><div class="plat-stat-lbl">Plays</div></div>
+          <div class="plat-stat-item"><div class="plat-stat-val">310</div><div class="plat-stat-lbl">Listeners</div></div>
+          <div class="plat-stat-item"><div class="plat-stat-val">10</div><div class="plat-stat-lbl">Tracks</div></div>
+        </div>
+        <div class="platform-toggle-row">
+          <div><div class="toggle-label">Auto-distribute to Apple Music</div><div class="toggle-sublabel">Includes iTunes Store listing</div></div>
+          <button class="toggle on" onclick="togglePlatform(this,'Apple Music')"></button>
+        </div>
+        <div class="platform-toggle-row">
+          <div><div class="toggle-label">Spatial Audio support</div><div class="toggle-sublabel">Enable Dolby Atmos if available</div></div>
+          <button class="toggle off" onclick="togglePlatform(this,'Spatial Audio')"></button>
+        </div>
+        <button class="platform-btn pb-manage" onclick="showToast('Opening Apple Music settings...')">⚙ Manage Connection</button>
+      </div>
+
+      <!-- SOUNDCLOUD -->
+      <div class="platform-card connected" style="--platform-color:#FF5500;--platform-bg:rgba(255,85,0,0.1)">
+        <div class="platform-top">
+          <div class="platform-logo">☁️</div>
+          <div class="platform-info">
+            <div class="platform-name">SoundCloud</div>
+            <div class="platform-type">Music & Audio Platform</div>
+          </div>
+          <div class="platform-status ps-connected"><div class="ps-dot"></div>Connected</div>
+        </div>
+        <div class="platform-stats">
+          <div class="plat-stat-item"><div class="plat-stat-val">11.4K</div><div class="plat-stat-lbl">Plays</div></div>
+          <div class="plat-stat-item"><div class="plat-stat-val">534</div><div class="plat-stat-lbl">Followers</div></div>
+          <div class="plat-stat-item"><div class="plat-stat-val">18</div><div class="plat-stat-lbl">Tracks</div></div>
+        </div>
+        <div class="platform-toggle-row">
+          <div><div class="toggle-label">Auto-upload to SoundCloud</div><div class="toggle-sublabel">Immediately live on your SoundCloud profile</div></div>
+          <button class="toggle on" onclick="togglePlatform(this,'SoundCloud')"></button>
+        </div>
+        <div class="platform-toggle-row">
+          <div><div class="toggle-label">Enable free downloads on SoundCloud</div><div class="toggle-sublabel">Overrides SoundSeal download settings</div></div>
+          <button class="toggle off" onclick="togglePlatform(this,'SoundCloud free downloads')"></button>
+        </div>
+        <button class="platform-btn pb-manage" onclick="showToast('Opening SoundCloud settings...')">⚙ Manage Connection</button>
+      </div>
+
+    </div>
+
+    <!-- NOT CONNECTED PLATFORMS -->
+    <div class="sec-title">Available Platforms — Click to Connect</div>
+    <div class="platforms-grid">
+
+      <!-- TIDAL -->
+      <div class="platform-card not-connected" style="--platform-bg:rgba(0,195,230,0.08)">
+        <div class="platform-top">
+          <div class="platform-logo" style="background:rgba(0,195,230,0.1)">🌊</div>
+          <div class="platform-info"><div class="platform-name">TIDAL</div><div class="platform-type">HiFi Music Streaming</div></div>
+          <div class="platform-status ps-notconnected"><div class="ps-dot"></div>Not Connected</div>
+        </div>
+        <div class="platform-desc">Distribute to TIDAL's high-fidelity streaming platform. Reach audiophiles who value sound quality. Includes TIDAL HiFi and Masters quality.</div>
+        <button class="platform-btn pb-connect" onclick="openConnectModal('TIDAL','🌊','rgba(0,195,230,0.1)')">Connect TIDAL</button>
+      </div>
+
+      <!-- DEEZER -->
+      <div class="platform-card not-connected" style="--platform-bg:rgba(163,62,231,0.08)">
+        <div class="platform-top">
+          <div class="platform-logo" style="background:rgba(163,62,231,0.1)">🎧</div>
+          <div class="platform-info"><div class="platform-name">Deezer</div><div class="platform-type">Music Streaming</div></div>
+          <div class="platform-status ps-notconnected"><div class="ps-dot"></div>Not Connected</div>
+        </div>
+        <div class="platform-desc">Reach 16M+ active users on Deezer. Strong in Africa, Latin America, and Europe. Auto-distribute all new releases with full metadata.</div>
+        <button class="platform-btn pb-connect" onclick="openConnectModal('Deezer','🎧','rgba(163,62,231,0.1)')">Connect Deezer</button>
+      </div>
+
+      <!-- AMAZON MUSIC -->
+      <div class="platform-card not-connected" style="--platform-bg:rgba(0,102,204,0.08)">
+        <div class="platform-top">
+          <div class="platform-logo" style="background:rgba(0,102,204,0.1)">📦</div>
+          <div class="platform-info"><div class="platform-name">Amazon Music</div><div class="platform-type">Music Streaming</div></div>
+          <div class="platform-status ps-notconnected"><div class="ps-dot"></div>Not Connected</div>
+        </div>
+        <div class="platform-desc">Distribute to Amazon Music Unlimited and Prime Music. Over 100M Amazon Prime members with built-in music access globally.</div>
+        <button class="platform-btn pb-connect" onclick="openConnectModal('Amazon Music','📦','rgba(0,102,204,0.1)')">Connect Amazon Music</button>
+      </div>
+
+      <!-- TIKTOK -->
+      <div class="platform-card not-connected" style="--platform-bg:rgba(0,0,0,0.2)">
+        <div class="platform-top">
+          <div class="platform-logo" style="background:rgba(255,255,255,0.06)">🎤</div>
+          <div class="platform-info"><div class="platform-name">TikTok / Resso</div><div class="platform-type">Short-form Video & Music</div></div>
+          <div class="platform-status ps-notconnected"><div class="ps-dot"></div>Not Connected</div>
+        </div>
+        <div class="platform-desc">Make your songs available for TikTok creators to use in their videos. Get viral exposure when content creators use your music — tracked and royalty-paid.</div>
+        <button class="platform-btn pb-connect" onclick="openConnectModal('TikTok','🎤','rgba(255,255,255,0.06)')">Connect TikTok</button>
+      </div>
+
+      <!-- AUDIOMACK -->
+      <div class="platform-card not-connected" style="--platform-bg:rgba(255,152,0,0.08)">
+        <div class="platform-top">
+          <div class="platform-logo" style="background:rgba(255,152,0,0.1)">🔊</div>
+          <div class="platform-info"><div class="platform-name">Audiomack</div><div class="platform-type">Afrobeats & Hip-Hop Platform</div></div>
+          <div class="platform-status ps-notconnected"><div class="ps-dot"></div>Not Connected</div>
+        </div>
+        <div class="platform-desc">The #1 platform for African music discovery. Massive in Nigeria, Ghana, South Africa. Free and premium streaming with strong artist tooling.</div>
+        <button class="platform-btn pb-connect" onclick="openConnectModal('Audiomack','🔊','rgba(255,152,0,0.1)')">Connect Audiomack</button>
+      </div>
+
+      <!-- BOOMPLAY -->
+      <div class="platform-card not-connected" style="--platform-bg:rgba(201,168,76,0.06)">
+        <div class="platform-top">
+          <div class="platform-logo" style="background:rgba(201,168,76,0.1)">🥁</div>
+          <div class="platform-info"><div class="platform-name">Boomplay</div><div class="platform-type">African Music Platform</div></div>
+          <div class="platform-status ps-notconnected"><div class="ps-dot"></div>Not Connected</div>
+        </div>
+        <div class="platform-desc">Africa's largest music streaming service with 94M+ users across 12 African countries. Essential for African artists seeking continental reach.</div>
+        <button class="platform-btn pb-connect" onclick="openConnectModal('Boomplay','🥁','rgba(201,168,76,0.1)')">Connect Boomplay</button>
+      </div>
+
+      <!-- INSTAGRAM / META -->
+      <div class="platform-card not-connected" style="--platform-bg:rgba(193,53,132,0.08)">
+        <div class="platform-top">
+          <div class="platform-logo" style="background:rgba(193,53,132,0.1)">📸</div>
+          <div class="platform-info"><div class="platform-name">Instagram / Meta</div><div class="platform-type">Social Media Distribution</div></div>
+          <div class="platform-status ps-notconnected"><div class="ps-dot"></div>Not Connected</div>
+        </div>
+        <div class="platform-desc">Make your music available as Instagram Reels and Stories audio. Tracked when creators use your songs — you earn royalties on every use.</div>
+        <button class="platform-btn pb-connect" onclick="openConnectModal('Instagram / Meta','📸','rgba(193,53,132,0.1)')">Connect Instagram</button>
+      </div>
+
+      <!-- PANDORA -->
+      <div class="platform-card not-connected" style="--platform-bg:rgba(70,130,180,0.08)">
+        <div class="platform-top">
+          <div class="platform-logo" style="background:rgba(70,130,180,0.1)">📻</div>
+          <div class="platform-info"><div class="platform-name">Pandora</div><div class="platform-type">US Radio & Streaming</div></div>
+          <div class="platform-status ps-notconnected"><div class="ps-dot"></div>Not Connected</div>
+        </div>
+        <div class="platform-desc">Reach 50M+ monthly active US listeners via Pandora's internet radio and on-demand platform. Critical for breaking into the North American market.</div>
+        <button class="platform-btn pb-connect" onclick="openConnectModal('Pandora','📻','rgba(70,130,180,0.1)')">Connect Pandora</button>
+      </div>
+
+    </div>
+
+    <!-- AUTO-RELEASE RULES -->
+    <div class="rules-card">
+      <div class="rules-header">
+        <div class="rules-title">⚡ Auto-Release Rules</div>
+        <button style="background:rgba(201,168,76,0.1);border:1px solid rgba(201,168,76,0.2);color:var(--gold);border-radius:8px;padding:6px 14px;font-size:0.8rem;font-weight:600;cursor:pointer" onclick="showToast('Opening rule configuration...')">+ Add Rule</button>
+      </div>
+      <div class="rules-grid">
+        <div class="rule-item">
+          <div class="rule-icon" style="background:rgba(255,68,68,0.1)">▶</div>
+          <div class="rule-info">
+            <div class="rule-name">YouTube — Instant publish</div>
+            <div class="rule-desc">Music is published to YouTube immediately when you go live on SoundSeal</div>
+          </div>
+          <div class="rule-delay" onclick="showToast('Delay options: Instant, 1 hour, 24 hours, custom')">Instant ▾</div>
+          <button class="toggle on" onclick="togglePlatform(this,'YouTube auto-release rule')"></button>
+        </div>
+        <div class="rule-item">
+          <div class="rule-icon" style="background:rgba(29,185,84,0.1)">🎵</div>
+          <div class="rule-info">
+            <div class="rule-name">Spotify — 24h delay</div>
+            <div class="rule-desc">Release submitted to Spotify 24h after SoundSeal publication to allow for review</div>
+          </div>
+          <div class="rule-delay" onclick="showToast('Delay options: Instant, 1 hour, 24 hours, custom')">24h ▾</div>
+          <button class="toggle on" onclick="togglePlatform(this,'Spotify auto-release rule')"></button>
+        </div>
+        <div class="rule-item">
+          <div class="rule-icon" style="background:rgba(252,60,68,0.1)">🎼</div>
+          <div class="rule-info">
+            <div class="rule-name">Apple Music — 24h delay</div>
+            <div class="rule-desc">Submitted to Apple Music distribution pipeline within 24h of publication</div>
+          </div>
+          <div class="rule-delay" onclick="showToast('Delay options: Instant, 1 hour, 24 hours, custom')">24h ▾</div>
+          <button class="toggle on" onclick="togglePlatform(this,'Apple Music auto-release rule')"></button>
+        </div>
+        <div class="rule-item">
+          <div class="rule-icon" style="background:rgba(255,85,0,0.1)">☁️</div>
+          <div class="rule-info">
+            <div class="rule-name">SoundCloud — Instant publish</div>
+            <div class="rule-desc">Directly uploaded to your SoundCloud profile via API at the same time as SoundSeal</div>
+          </div>
+          <div class="rule-delay" onclick="showToast('Delay options: Instant, 1 hour, 24 hours, custom')">Instant ▾</div>
+          <button class="toggle on" onclick="togglePlatform(this,'SoundCloud auto-release rule')"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RELEASE HISTORY -->
+    <div class="history-card">
+      <div class="history-header">
+        <div style="font-size:1rem;font-weight:600">Distribution History</div>
+        <span style="font-size:0.8rem;color:var(--text-muted)">Last 30 days</span>
+      </div>
+      <table class="history-table">
+        <thead><tr>
+          <th>Release</th><th>Published On SoundSeal</th><th>Distributed To</th><th>Status</th>
+        </tr></thead>
+        <tbody>
+          <tr>
+            <td><strong>Midnight Frequency</strong><div style="font-size:0.72rem;color:var(--text-dim)">feat. L-Ray — Single</div></td>
+            <td style="color:var(--text-muted)">28 Apr 2025</td>
+            <td><div class="dist-badges">
+              <span class="dist-badge" style="background:rgba(255,68,68,0.1);color:#FF8888;border-color:rgba(255,68,68,0.2)">YouTube</span>
+              <span class="dist-badge" style="background:rgba(29,185,84,0.1);color:#6DD89A;border-color:rgba(29,185,84,0.2)">Spotify</span>
+              <span class="dist-badge" style="background:rgba(252,60,68,0.1);color:#FC8C90;border-color:rgba(252,60,68,0.2)">Apple Music</span>
+              <span class="dist-badge" style="background:rgba(255,85,0,0.1);color:#FF8855;border-color:rgba(255,85,0,0.2)">SoundCloud</span>
+            </div></td>
+            <td><span class="dist-status ds-live">● All Live</span></td>
+          </tr>
+          <tr>
+            <td><strong>Rise (Acoustic)</strong><div style="font-size:0.72rem;color:var(--text-dim)">Single</div></td>
+            <td style="color:var(--text-muted)">27 Apr 2025</td>
+            <td><div class="dist-badges">
+              <span class="dist-badge" style="background:rgba(255,68,68,0.1);color:#FF8888;border-color:rgba(255,68,68,0.2)">YouTube</span>
+              <span class="dist-badge" style="background:rgba(29,185,84,0.1);color:#6DD89A;border-color:rgba(29,185,84,0.2)">Spotify</span>
+              <span class="dist-badge" style="background:rgba(252,60,68,0.1);color:#FC8C90;border-color:rgba(252,60,68,0.2)">Apple Music</span>
+            </div></td>
+            <td><span class="dist-status ds-pending">◌ Pending</span></td>
+          </tr>
+          <tr>
+            <td><strong>Soul Garden</strong><div style="font-size:0.72rem;color:var(--text-dim)">Album — 8 tracks</div></td>
+            <td style="color:var(--text-muted)">14 Jan 2025</td>
+            <td><div class="dist-badges">
+              <span class="dist-badge" style="background:rgba(255,68,68,0.1);color:#FF8888;border-color:rgba(255,68,68,0.2)">YouTube</span>
+              <span class="dist-badge" style="background:rgba(29,185,84,0.1);color:#6DD89A;border-color:rgba(29,185,84,0.2)">Spotify</span>
+              <span class="dist-badge" style="background:rgba(252,60,68,0.1);color:#FC8C90;border-color:rgba(252,60,68,0.2)">Apple Music</span>
+              <span class="dist-badge" style="background:rgba(255,85,0,0.1);color:#FF8855;border-color:rgba(255,85,0,0.2)">SoundCloud</span>
+            </div></td>
+            <td><span class="dist-status ds-live">● All Live</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<!-- CONNECT MODAL -->
+<div class="modal-overlay" id="connectModal" onclick="closeModal(event)">
+  <div class="modal">
+    <div class="modal-top">
+      <div class="modal-platform">
+        <div class="modal-plat-icon" id="modal-icon" style="background:rgba(255,255,255,0.08)">🎵</div>
+        <div>
+          <div class="modal-title">Connect <span id="modal-plat-name">Platform</span></div>
+          <div class="modal-sub">Authorise SoundSeal to publish on your behalf</div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-body">
+      <button class="oauth-btn" onclick="completeConnection()" id="oauth-btn">
+        <span id="modal-icon-inline">🎵</span> Sign in with <span id="modal-plat-name2">Platform</span>
+      </button>
+      <div style="text-align:center;font-size:0.75rem;color:var(--text-dim)">— or connect with API credentials —</div>
+      <div>
+        <label class="modal-label">API Key / Access Token</label>
+        <input class="modal-input" type="text" placeholder="Paste your API key here"/>
+      </div>
+      <div>
+        <label class="modal-label">Artist / Channel ID (Optional)</label>
+        <input class="modal-input" type="text" placeholder="Your channel or profile ID"/>
+      </div>
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:0.9rem;font-size:0.78rem;color:var(--text-muted);line-height:1.6">
+        🔒 SoundSeal only requests permission to <strong style="color:var(--text)">upload content</strong> on your behalf. We never access private data, payment info, or other account actions. You can revoke access anytime.
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="modal-cancel" onclick="document.getElementById('connectModal').classList.remove('open')">Cancel</button>
+      <button class="modal-confirm" onclick="completeConnection()">Connect Platform →</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+function openConnectModal(name, icon, bg){
+  document.getElementById('modal-plat-name').textContent=name;
+  document.getElementById('modal-plat-name2').textContent=name;
+  document.getElementById('modal-icon').textContent=icon;
+  document.getElementById('modal-icon').style.background=bg;
+  document.getElementById('modal-icon-inline').textContent=icon;
+  document.getElementById('connectModal').classList.add('open');
+}
+function closeModal(e){if(e.target===document.getElementById('connectModal')) document.getElementById('connectModal').classList.remove('open')}
+function completeConnection(){
+  const name=document.getElementById('modal-plat-name').textContent;
+  document.getElementById('connectModal').classList.remove('open');
+  showToast(`✓ ${name} connected! Auto-release is now active.`);
+}
+function togglePlatform(btn, label){
+  const isOn=btn.classList.contains('on');
+  btn.classList.toggle('on',!isOn);
+  btn.classList.toggle('off',isOn);
+  showToast(isOn ? `${label} auto-sync disabled` : `${label} auto-sync enabled`);
+}
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.innerHTML=msg;t.classList.add('show');
+  clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),3500);
+}
+</script>
+</body>
+</html>

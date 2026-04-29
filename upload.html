@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SoundSeal — Upload & Monetize Music</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --gold:#C9A84C;--gold-light:#E8C97A;--gold-dark:#8B6B20;
+  --black:#070708;--deep:#0E0E10;--surface:#16161A;--surface2:#1E1E24;
+  --surface3:#232329;--border:#2A2A32;--text:#F4F0E8;
+  --text-muted:#9A9490;--text-dim:#5A5658;
+  --green:#4CAF7A;--red:#E05555;--blue:#4C8FCA;
+}
+body{background:var(--black);color:var(--text);font-family:'Outfit',sans-serif;font-size:15px;line-height:1.6;min-height:100vh}
+a{color:inherit;text-decoration:none}
+button,select,input,textarea{font-family:'Outfit',sans-serif}
+
+.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+@media(max-width:960px){.app{grid-template-columns:1fr}.sidebar{display:none}}
+
+/* SIDEBAR */
+.sidebar{background:var(--deep);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:1.5rem 0;position:sticky;top:0;height:100vh;overflow-y:auto}
+.sidebar-logo{font-family:'Playfair Display',serif;font-size:1.3rem;font-weight:700;color:var(--gold);padding:0 1.5rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.sidebar-logo .dot{width:8px;height:8px;border-radius:50%;background:var(--gold)}
+.artist-mini{padding:1.2rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.mini-avatar{width:38px;height:38px;border-radius:50%;background:rgba(201,168,76,0.15);border:1.5px solid rgba(201,168,76,0.3);display:flex;align-items:center;justify-content:center;font-size:0.9rem;font-weight:700;color:var(--gold);flex-shrink:0}
+.mini-name{font-size:0.88rem;font-weight:600}
+.mini-plan{font-size:0.72rem;color:var(--gold);background:rgba(201,168,76,0.1);padding:2px 8px;border-radius:100px;display:inline-block;margin-top:1px}
+.nav-section{padding:1rem 1.5rem 0.3rem;font-size:0.67rem;font-weight:700;letter-spacing:0.12em;color:var(--text-dim);text-transform:uppercase}
+.nav-link{display:flex;align-items:center;gap:10px;padding:0.65rem 1.5rem;font-size:0.88rem;font-weight:500;color:var(--text-muted);cursor:pointer;transition:all .15s;border-left:2.5px solid transparent}
+.nav-link:hover{background:rgba(255,255,255,0.03);color:var(--text)}
+.nav-link.active{color:var(--gold);border-left-color:var(--gold);background:rgba(201,168,76,0.05)}
+.nav-link .icon{font-size:1rem;width:18px;text-align:center}
+
+/* TOPBAR */
+.main{overflow-y:auto}
+.topbar{background:rgba(7,7,8,0.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);padding:1rem 2rem;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:20}
+.topbar-left h1{font-size:1.1rem;font-weight:600}
+.topbar-left p{font-size:0.8rem;color:var(--text-muted)}
+.topbar-right{display:flex;align-items:center;gap:0.8rem}
+.icon-btn{width:36px;height:36px;border-radius:8px;background:var(--surface);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:1rem;cursor:pointer}
+.topbar-avatar{width:36px;height:36px;border-radius:50%;background:rgba(201,168,76,0.15);border:1.5px solid rgba(201,168,76,0.3);display:flex;align-items:center;justify-content:center;font-size:0.85rem;font-weight:700;color:var(--gold)}
+
+/* CONTENT */
+.content{padding:2rem;display:grid;grid-template-columns:1fr 380px;gap:2rem;align-items:start}
+@media(max-width:1200px){.content{grid-template-columns:1fr}}
+
+/* FORM CARD */
+.form-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden;margin-bottom:1.5rem}
+.form-card-header{padding:1.2rem 1.6rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.form-card-icon{width:32px;height:32px;border-radius:8px;background:rgba(201,168,76,0.1);border:1px solid rgba(201,168,76,0.15);display:flex;align-items:center;justify-content:center;font-size:0.9rem;flex-shrink:0}
+.form-card-title{font-size:0.95rem;font-weight:600}
+.form-card-sub{font-size:0.78rem;color:var(--text-muted);margin-top:1px}
+.form-card-body{padding:1.6rem}
+label.field-label{display:block;font-size:0.72rem;font-weight:700;letter-spacing:0.09em;color:var(--text-dim);text-transform:uppercase;margin-bottom:5px}
+.hint{font-size:0.72rem;color:var(--text-dim);margin-top:3px}
+input[type=text],input[type=number],select,textarea{
+  background:var(--surface2);border:1px solid var(--border);border-radius:8px;
+  padding:0.72rem 0.9rem;color:var(--text);font-size:0.88rem;width:100%;
+  transition:border-color .2s,box-shadow .2s;
+}
+input:focus,select:focus,textarea:focus{outline:none;border-color:rgba(201,168,76,0.45);box-shadow:0 0 0 3px rgba(201,168,76,0.07)}
+input::placeholder,textarea::placeholder{color:var(--text-dim)}
+select option{background:var(--deep)}
+textarea{resize:vertical;min-height:90px}
+.readonly-field{background:rgba(201,168,76,0.04);color:var(--gold);cursor:default}
+.form-row-2{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem}
+.form-row-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1.2rem}
+.form-group{margin-bottom:1.2rem}
+.form-group:last-child{margin-bottom:0}
+
+/* UPLOAD DROPZONE */
+.dropzone{
+  border:2px dashed var(--border);border-radius:12px;
+  padding:2.5rem 2rem;text-align:center;cursor:pointer;
+  transition:all .25s;position:relative;background:var(--surface2);
+}
+.dropzone:hover,.dropzone.drag-over{
+  border-color:rgba(201,168,76,0.5);
+  background:rgba(201,168,76,0.04);
+}
+.dropzone-icon{font-size:2.5rem;margin-bottom:0.8rem}
+.dropzone-title{font-size:1rem;font-weight:600;margin-bottom:0.3rem}
+.dropzone-sub{font-size:0.82rem;color:var(--text-muted);margin-bottom:1rem}
+.dropzone-formats{font-size:0.72rem;color:var(--text-dim);background:var(--surface);padding:4px 12px;border-radius:100px;display:inline-block}
+.dropzone input{position:absolute;inset:0;opacity:0;cursor:pointer}
+
+/* COVER ART */
+.cover-upload{
+  aspect-ratio:1;border:2px dashed var(--border);border-radius:12px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  cursor:pointer;transition:all .2s;background:var(--surface2);
+  position:relative;overflow:hidden;
+}
+.cover-upload:hover{border-color:rgba(201,168,76,0.4);background:rgba(201,168,76,0.03)}
+.cover-upload img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cover-upload-text{font-size:0.85rem;color:var(--text-muted);text-align:center;padding:1rem}
+.cover-upload input{position:absolute;inset:0;opacity:0;cursor:pointer}
+
+/* ============================================
+   MONETIZATION SECTION — KEY FEATURE
+   ============================================ */
+.monetize-options{display:grid;gap:1rem}
+
+/* ACCESS TYPE Selector */
+.access-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:0;background:var(--surface2);border-radius:10px;padding:4px;margin-bottom:1.2rem}
+.access-tab{
+  padding:0.6rem 0.5rem;border-radius:7px;
+  font-size:0.82rem;font-weight:600;text-align:center;
+  cursor:pointer;transition:all .2s;color:var(--text-muted);
+  border:none;background:transparent;
+}
+.access-tab:hover{color:var(--text)}
+.access-tab.active{background:var(--surface);color:var(--text);box-shadow:0 1px 4px rgba(0,0,0,0.3)}
+
+/* Pricing mode cards */
+.price-mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:0.8rem;margin-bottom:1.2rem}
+.price-mode-card{
+  border:1.5px solid var(--border);border-radius:10px;padding:1rem 1.1rem;
+  cursor:pointer;transition:all .2s;position:relative;
+}
+.price-mode-card:hover{border-color:rgba(201,168,76,0.3)}
+.price-mode-card.selected{border-color:var(--gold);background:rgba(201,168,76,0.05)}
+.price-mode-card .pm-icon{font-size:1.3rem;margin-bottom:0.4rem}
+.price-mode-card .pm-title{font-size:0.88rem;font-weight:600;margin-bottom:0.2rem}
+.price-mode-card .pm-desc{font-size:0.73rem;color:var(--text-muted);line-height:1.4}
+.price-mode-card .pm-check{
+  position:absolute;top:8px;right:8px;
+  width:18px;height:18px;border-radius:50%;
+  background:var(--gold);
+  display:none;align-items:center;justify-content:center;
+  font-size:0.6rem;color:var(--black);font-weight:900;
+}
+.price-mode-card.selected .pm-check{display:flex}
+
+/* Sliding price input */
+.price-input-group{display:none}
+.price-input-group.visible{display:block;animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.price-row{display:grid;grid-template-columns:auto 1fr;gap:0;align-items:center}
+.currency-prefix{
+  background:var(--surface3);border:1px solid var(--border);border-right:none;
+  border-radius:8px 0 0 8px;padding:0.72rem 0.9rem;
+  font-size:0.88rem;font-weight:600;color:var(--gold);
+}
+.price-row input{border-radius:0 8px 8px 0}
+
+/* Per-track overrides */
+.track-list{display:grid;gap:0.6rem;margin-top:0.5rem}
+.track-row{
+  background:var(--surface2);border:1px solid var(--border);border-radius:8px;
+  padding:0.7rem 0.9rem;display:flex;align-items:center;gap:10px;
+}
+.track-row-num{font-size:0.75rem;color:var(--text-dim);width:20px;text-align:center;flex-shrink:0}
+.track-row-name{flex:1;font-size:0.85rem;font-weight:500}
+.track-price-select{
+  background:var(--surface);border:1px solid var(--border);border-radius:6px;
+  padding:4px 8px;font-size:0.78rem;color:var(--text);
+  width:100px;flex-shrink:0;
+}
+
+/* TOGGLE SWITCH */
+.toggle{width:42px;height:22px;border-radius:100px;position:relative;cursor:pointer;border:none;transition:background .2s;flex-shrink:0}
+.toggle.on{background:var(--green)}.toggle.off{background:var(--border)}
+.toggle::after{content:'';position:absolute;top:3px;width:16px;height:16px;border-radius:50%;background:white;transition:left .2s}
+.toggle.on::after{left:23px}.toggle.off::after{left:3px}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:0.8rem 0;border-bottom:1px solid rgba(255,255,255,0.04)}
+.toggle-row:last-child{border-bottom:none;padding-bottom:0}
+.toggle-row-info{}
+.toggle-row-label{font-size:0.88rem;font-weight:500}
+.toggle-row-sub{font-size:0.72rem;color:var(--text-dim)}
+
+/* DISTRIBUTION CHECKLIST */
+.dist-checklist{display:grid;gap:0.5rem}
+.dist-check-item{
+  display:flex;align-items:center;justify-content:space-between;
+  background:var(--surface2);border:1px solid var(--border);border-radius:8px;
+  padding:0.65rem 0.9rem;
+}
+.dist-check-left{display:flex;align-items:center;gap:10px}
+.dist-check-icon{font-size:1rem;width:24px;text-align:center}
+.dist-check-name{font-size:0.85rem;font-weight:500}
+.dist-check-status{font-size:0.7rem;color:var(--text-dim)}
+
+/* PREVIEW SIDEBAR */
+.preview-sidebar{position:sticky;top:2rem}
+.preview-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;overflow:hidden}
+.preview-card-top{background:linear-gradient(135deg,rgba(201,168,76,0.12),rgba(201,168,76,0.03));padding:1.5rem;border-bottom:1px solid var(--border)}
+.preview-cover{
+  width:100%;aspect-ratio:1;border-radius:10px;
+  background:var(--surface2);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:3rem;margin-bottom:1rem;overflow:hidden;
+  max-height:200px;
+}
+.preview-cover img{width:100%;height:100%;object-fit:cover}
+.preview-title{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:700;margin-bottom:2px}
+.preview-artist{font-size:0.82rem;color:var(--text-muted);margin-bottom:0.8rem}
+.preview-badges{display:flex;flex-wrap:wrap;gap:5px}
+.preview-badge{font-size:0.68rem;font-weight:600;padding:3px 8px;border-radius:100px;border:1px solid}
+.pb-free{background:rgba(76,175,122,0.1);color:#6DD89A;border-color:rgba(76,175,122,0.25)}
+.pb-paid{background:rgba(201,168,76,0.1);color:var(--gold-light);border-color:rgba(201,168,76,0.25)}
+.pb-stream{background:rgba(76,143,202,0.1);color:#80AADE;border-color:rgba(76,143,202,0.25)}
+.pb-dist{background:rgba(255,255,255,0.06);color:var(--text-dim);border-color:rgba(255,255,255,0.1)}
+.preview-card-body{padding:1.2rem 1.5rem}
+.prev-row{display:flex;justify-content:space-between;align-items:flex-start;padding:0.55rem 0;border-bottom:1px solid rgba(255,255,255,0.04);font-size:0.82rem}
+.prev-row:last-child{border-bottom:none}
+.prev-key{color:var(--text-dim)}
+.prev-val{color:var(--text);font-weight:500;text-align:right;max-width:200px}
+
+/* SUBMIT BUTTON */
+.submit-section{margin-top:1.5rem}
+.submit-btn{
+  width:100%;background:var(--gold);color:var(--black);
+  border:none;border-radius:12px;padding:1rem;
+  font-size:1rem;font-weight:700;cursor:pointer;
+  transition:all .2s;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.submit-btn:hover{background:var(--gold-light);transform:translateY(-1px)}
+.submit-note{font-size:0.75rem;color:var(--text-dim);text-align:center;margin-top:0.8rem;line-height:1.6}
+
+/* TOAST */
+#toast{position:fixed;bottom:1.5rem;right:1.5rem;z-index:200;background:var(--surface2);border:1px solid rgba(201,168,76,0.3);border-left:3px solid var(--gold);padding:0.9rem 1.3rem;border-radius:10px;font-size:0.85rem;transform:translateY(80px);opacity:0;transition:all .3s;max-width:320px}
+#toast.show{transform:none;opacity:1}
+
+/* SUCCESS OVERLAY */
+.success-overlay{
+  position:fixed;inset:0;background:rgba(7,7,8,0.95);z-index:300;
+  display:none;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:2rem;
+}
+.success-overlay.show{display:flex;animation:fadeIn .4s ease}
+.success-anim{font-size:4rem;margin-bottom:1.5rem;animation:bounce .6s ease}
+@keyframes bounce{0%{transform:scale(0.5)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+.success-overlay h2{font-family:'Playfair Display',serif;font-size:2.2rem;font-weight:700;margin-bottom:0.8rem}
+.success-overlay p{color:var(--text-muted);max-width:460px;margin-bottom:2rem;font-size:0.95rem;line-height:1.7}
+.success-dist-row{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-bottom:2rem}
+.succ-plat{background:var(--surface);border:1px solid rgba(76,175,122,0.3);border-radius:10px;padding:0.7rem 1.2rem;font-size:0.85rem;display:flex;align-items:center;gap:6px;color:#6DD89A;font-weight:500}
+.success-actions{display:flex;gap:1rem;flex-wrap:wrap;justify-content:center}
+.sa-btn{padding:0.85rem 2rem;border-radius:10px;font-size:0.9rem;font-weight:600;cursor:pointer;transition:all .2s}
+.sa-primary{background:var(--gold);color:var(--black);border:none}
+.sa-outline{background:transparent;border:1px solid var(--border);color:var(--text)}
+.sa-outline:hover{border-color:rgba(201,168,76,0.3);color:var(--gold)}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo"><span class="dot"></span>SoundSeal</div>
+  <div class="artist-mini">
+    <div class="mini-avatar">KM</div>
+    <div><div class="mini-name">Kali Morena</div><div class="mini-plan">Artist Plan</div></div>
+  </div>
+  <div class="nav-section">Main</div>
+  <a class="nav-link" href="dashboard.html"><span class="icon">📊</span> Dashboard</a>
+  <a class="nav-link"><span class="icon">🎵</span> My Music</a>
+  <a class="nav-link" href="copyright.html"><span class="icon">📜</span> Copyrights</a>
+  <div class="nav-section">Publishing</div>
+  <a class="nav-link active"><span class="icon">⬆️</span> Upload Music</a>
+  <a class="nav-link" href="distribution.html"><span class="icon">🌐</span> Distribution Hub</a>
+  <a class="nav-link"><span class="icon">🔑</span> Licensing</a>
+  <div class="nav-section">Business</div>
+  <a class="nav-link"><span class="icon">📅</span> Bookings</a>
+  <a class="nav-link"><span class="icon">💰</span> Earnings</a>
+  <a class="nav-link"><span class="icon">📈</span> Analytics</a>
+  <div class="nav-section">Account</div>
+  <a class="nav-link"><span class="icon">👤</span> Profile</a>
+  <a class="nav-link"><span class="icon">⚙️</span> Settings</a>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <h1>Upload & Publish Music</h1>
+      <p>Upload your music, set access rules, and release to all your platforms in one click</p>
+    </div>
+    <div class="topbar-right">
+      <div class="icon-btn">🔔</div>
+      <div class="topbar-avatar">KM</div>
+    </div>
+  </div>
+
+  <div class="content">
+    <!-- LEFT COLUMN: FORM -->
+    <div>
+      <!-- FILE UPLOAD -->
+      <div class="form-card">
+        <div class="form-card-header">
+          <div class="form-card-icon">🎵</div>
+          <div><div class="form-card-title">Audio File</div><div class="form-card-sub">Upload your master audio file</div></div>
+        </div>
+        <div class="form-card-body">
+          <div class="dropzone" id="dropzone" ondragover="dragOver(event)" ondragleave="dragLeave(event)" ondrop="dropFile(event)">
+            <input type="file" accept=".mp3,.wav,.flac,.aiff,.m4a" onchange="fileSelected(event)"/>
+            <div class="dropzone-icon" id="dz-icon">🎧</div>
+            <div class="dropzone-title" id="dz-title">Drag & drop your audio file</div>
+            <div class="dropzone-sub" id="dz-sub">or click to browse your computer</div>
+            <div class="dropzone-formats">MP3 · WAV · FLAC · AIFF · M4A — Max 500MB</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SONG DETAILS -->
+      <div class="form-card">
+        <div class="form-card-header">
+          <div class="form-card-icon">📝</div>
+          <div><div class="form-card-title">Release Details</div><div class="form-card-sub">Metadata shown on all platforms and copyright certificate</div></div>
+        </div>
+        <div class="form-card-body">
+          <div class="form-group">
+            <label class="field-label">Song / Album / EP Title *</label>
+            <input type="text" id="songTitle" placeholder="e.g. New Beginnings" oninput="updatePreview()"/>
+          </div>
+          <div class="form-row-2 form-group">
+            <div>
+              <label class="field-label">Release Type</label>
+              <select id="releaseType" onchange="updatePreview();toggleTrackList()">
+                <option>Single</option><option>EP</option><option>Album</option><option>Mixtape</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label">Genre</label>
+              <select id="genre" onchange="updatePreview()">
+                <option>Afrobeats</option><option>Hip-Hop / Rap</option><option>R&B / Soul</option><option>Gospel</option><option>Amapiano</option><option>Kwaito</option><option>Pop</option><option>Electronic</option><option>Jazz</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="field-label">Featured Artists</label>
+            <input type="text" id="featured" placeholder="feat. Artist A, Artist B (optional)" oninput="updatePreview()"/>
+          </div>
+          <div class="form-row-2 form-group">
+            <div>
+              <label class="field-label">Artist / Stage Name *</label>
+              <input type="text" id="artistName" placeholder="Your artist name" oninput="updatePreview()"/>
+            </div>
+            <div>
+              <label class="field-label">Record Label *</label>
+              <input type="text" id="labelName" placeholder="e.g. Blackwave Records" oninput="updatePreview()"/>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="field-label">Publisher</label>
+            <input type="text" value="SoundSeal Music Publishing Platform" readonly class="readonly-field"/>
+          </div>
+          <div class="form-row-2 form-group">
+            <div>
+              <label class="field-label">Release Date</label>
+              <input type="text" id="releaseDate" placeholder="Today / Schedule date" oninput="updatePreview()"/>
+            </div>
+            <div>
+              <label class="field-label">Language</label>
+              <select>
+                <option>English</option><option>Zulu</option><option>Xhosa</option><option>Afrikaans</option><option>Yoruba</option><option>Igbo</option><option>Swahili</option><option>Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="field-label">Lyrics / Description (Optional)</label>
+            <textarea placeholder="Paste lyrics or write a description for fans and streaming platforms..."></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- COVER ART -->
+      <div class="form-card">
+        <div class="form-card-header">
+          <div class="form-card-icon">🖼</div>
+          <div><div class="form-card-title">Cover Art</div><div class="form-card-sub">Required by all streaming platforms — minimum 3000×3000px</div></div>
+        </div>
+        <div class="form-card-body">
+          <div class="form-row-2">
+            <div>
+              <div class="cover-upload" onclick="document.getElementById('coverInput').click()">
+                <input type="file" id="coverInput" accept="image/*" style="position:absolute;inset:0;opacity:0;cursor:pointer" onchange="previewCover(event)"/>
+                <div id="coverPreviewInner">
+                  <div style="font-size:2rem;margin-bottom:0.5rem">🖼</div>
+                  <div class="cover-upload-text">Click to upload<br/>cover art image</div>
+                </div>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:0.8rem;justify-content:center">
+              <div style="font-size:0.82rem;color:var(--text-muted)"><strong style="color:var(--text)">Cover art requirements:</strong></div>
+              <div style="font-size:0.78rem;color:var(--text-muted);display:grid;gap:0.4rem">
+                <span>✓ Minimum 3000 × 3000px (square)</span>
+                <span>✓ JPG or PNG format</span>
+                <span>✓ RGB colour mode</span>
+                <span>✓ No explicit text on cover</span>
+                <span>✓ Represents the release</span>
+              </div>
+              <div style="font-size:0.75rem;color:var(--text-dim)">Your cover art will be used across YouTube, Spotify, Apple Music, SoundCloud and all connected platforms.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ============================================
+           MONETIZATION — MAIN FEATURE
+           ============================================ -->
+      <div class="form-card" id="monetize-card">
+        <div class="form-card-header">
+          <div class="form-card-icon">💰</div>
+          <div>
+            <div class="form-card-title">Access & Monetization</div>
+            <div class="form-card-sub">Control exactly how fans access and pay for your music</div>
+          </div>
+        </div>
+        <div class="form-card-body">
+
+          <!-- STREAMING vs DOWNLOAD -->
+          <div class="form-group">
+            <label class="field-label">Streaming Access</label>
+            <div class="access-tabs">
+              <button class="access-tab active" onclick="setAccessTab(this,'stream-free')">🆓 Free Stream</button>
+              <button class="access-tab" onclick="setAccessTab(this,'stream-premium')">🔒 Premium Only</button>
+              <button class="access-tab" onclick="setAccessTab(this,'stream-preview')">⏱ 30s Preview</button>
+            </div>
+            <div id="stream-free-info" class="access-info" style="background:rgba(76,175,122,0.06);border:1px solid rgba(76,175,122,0.15);border-radius:8px;padding:0.9rem;font-size:0.82rem;color:var(--text-muted)">
+              <strong style="color:#6DD89A">Free Streaming:</strong> Anyone can play your music for free on SoundSeal. Best for maximum reach and new fan discovery.
+            </div>
+            <div id="stream-premium-info" class="access-info" style="display:none;background:rgba(201,168,76,0.06);border:1px solid rgba(201,168,76,0.15);border-radius:8px;padding:0.9rem;font-size:0.82rem;color:var(--text-muted)">
+              <strong style="color:var(--gold)">Premium Only:</strong> Only SoundSeal subscribers can stream this music. You earn royalties per stream. Good for exclusive content.
+            </div>
+            <div id="stream-preview-info" class="access-info" style="display:none;background:rgba(76,143,202,0.06);border:1px solid rgba(76,143,202,0.15);border-radius:8px;padding:0.9rem;font-size:0.82rem;color:var(--text-muted)">
+              <strong style="color:#80AADE">Preview Mode:</strong> A 30-second preview is free. Full song requires purchase or subscription. Great for teasers.
+            </div>
+          </div>
+
+          <!-- DOWNLOAD SETTINGS -->
+          <div class="form-group">
+            <label class="field-label">Download Access</label>
+            <div class="price-mode-grid">
+              <div class="price-mode-card selected" id="pm-free" onclick="selectPriceMode('free')">
+                <div class="pm-check">✓</div>
+                <div class="pm-icon">🆓</div>
+                <div class="pm-title">Free Download</div>
+                <div class="pm-desc">Fans download for free. Maximise reach and exposure.</div>
+              </div>
+              <div class="price-mode-card" id="pm-paid" onclick="selectPriceMode('paid')">
+                <div class="pm-check">✓</div>
+                <div class="pm-icon">💳</div>
+                <div class="pm-title">Paid Download</div>
+                <div class="pm-desc">Set a price. Fans pay to own the track/album.</div>
+              </div>
+              <div class="price-mode-card" id="pm-freepaid" onclick="selectPriceMode('freepaid')">
+                <div class="pm-check">✓</div>
+                <div class="pm-icon">🎁</div>
+                <div class="pm-title">Name Your Price</div>
+                <div class="pm-desc">Fans choose to pay anything from R0 upwards.</div>
+              </div>
+              <div class="price-mode-card" id="pm-nodownload" onclick="selectPriceMode('nodownload')">
+                <div class="pm-check">✓</div>
+                <div class="pm-icon">🚫</div>
+                <div class="pm-title">No Downloads</div>
+                <div class="pm-desc">Stream only. No one can download this release.</div>
+              </div>
+            </div>
+
+            <!-- PAID price input -->
+            <div class="price-input-group" id="pg-paid">
+              <label class="field-label">Download Price (ZAR)</label>
+              <div class="price-row">
+                <div class="currency-prefix">R</div>
+                <input type="number" id="priceInput" placeholder="e.g. 29" min="1" oninput="updatePreview()"/>
+              </div>
+              <div class="hint">Fans pay this amount to download. You receive 85% after platform fee.</div>
+            </div>
+
+            <!-- NAME YOUR PRICE minimum -->
+            <div class="price-input-group" id="pg-freepaid">
+              <label class="field-label">Minimum Price (R0 = fully optional)</label>
+              <div class="price-row">
+                <div class="currency-prefix">R</div>
+                <input type="number" placeholder="0" min="0" oninput="updatePreview()"/>
+              </div>
+              <div class="hint">Set R0 to make it fully free or name a minimum. Fans can pay more if they want.</div>
+            </div>
+          </div>
+
+          <!-- PER-TRACK OVERRIDES for Albums -->
+          <div class="form-group" id="track-overrides" style="display:none">
+            <label class="field-label">Per-Track Access Control (Album)</label>
+            <div class="hint" style="margin-bottom:0.8rem">Set different download access per individual track. Useful for releasing a "teaser" track for free and selling the full album.</div>
+            <div class="track-list">
+              <div class="track-row"><span class="track-row-num">1</span><span class="track-row-name">Track 1 — Enter title</span><select class="track-price-select"><option>Free Download</option><option>Paid — R29</option><option>Stream Only</option><option>Preview Only</option></select></div>
+              <div class="track-row"><span class="track-row-num">2</span><span class="track-row-name">Track 2 — Enter title</span><select class="track-price-select"><option>Free Download</option><option>Paid — R29</option><option>Stream Only</option><option>Preview Only</option></select></div>
+              <div class="track-row"><span class="track-row-num">3</span><span class="track-row-name">Track 3 — Enter title</span><select class="track-price-select"><option>Stream Only</option><option>Free Download</option><option>Paid — R29</option><option>Preview Only</option></select></div>
+              <div class="track-row"><span class="track-row-num">4</span><span class="track-row-name">Track 4 — Enter title</span><select class="track-price-select"><option>Paid — R29</option><option>Free Download</option><option>Stream Only</option><option>Preview Only</option></select></div>
+            </div>
+          </div>
+
+          <!-- ADDITIONAL TOGGLES -->
+          <div class="form-group" style="margin-bottom:0">
+            <label class="field-label">Additional Settings</label>
+            <div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:0.8rem 1rem">
+              <div class="toggle-row">
+                <div class="toggle-row-info">
+                  <div class="toggle-row-label">Allow offline listening</div>
+                  <div class="toggle-row-sub">Subscribers can save for offline play</div>
+                </div>
+                <button class="toggle on" onclick="toggleFeature(this,'Offline listening')"></button>
+              </div>
+              <div class="toggle-row">
+                <div class="toggle-row-info">
+                  <div class="toggle-row-label">Allow embedding</div>
+                  <div class="toggle-row-sub">Other websites can embed your music player</div>
+                </div>
+                <button class="toggle on" onclick="toggleFeature(this,'Embedding')"></button>
+              </div>
+              <div class="toggle-row">
+                <div class="toggle-row-info">
+                  <div class="toggle-row-label">Explicit content warning</div>
+                  <div class="toggle-row-sub">Mark as explicit — required for some platforms</div>
+                </div>
+                <button class="toggle off" id="explicit-toggle" onclick="toggleFeature(this,'Explicit warning');toggleExplicit(this)"></button>
+              </div>
+              <div class="toggle-row" style="padding-bottom:0">
+                <div class="toggle-row-info">
+                  <div class="toggle-row-label">Age restriction (18+)</div>
+                  <div class="toggle-row-sub">Restrict access to verified adult listeners</div>
+                </div>
+                <button class="toggle off" onclick="toggleFeature(this,'Age restriction')"></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DISTRIBUTION -->
+      <div class="form-card">
+        <div class="form-card-header">
+          <div class="form-card-icon">🌐</div>
+          <div><div class="form-card-title">Distribution — Auto-Release To</div><div class="form-card-sub">Publishing on SoundSeal automatically pushes to these platforms</div></div>
+        </div>
+        <div class="form-card-body">
+          <div class="dist-checklist" id="dist-checklist">
+            <div class="dist-check-item">
+              <div class="dist-check-left">
+                <div class="dist-check-icon">▶</div>
+                <div><div class="dist-check-name">YouTube</div><div class="dist-check-status">Instant publish</div></div>
+              </div>
+              <button class="toggle on" onclick="toggleFeature(this,'YouTube distribution');updateDistPreview()"></button>
+            </div>
+            <div class="dist-check-item">
+              <div class="dist-check-left">
+                <div class="dist-check-icon">🎵</div>
+                <div><div class="dist-check-name">Spotify</div><div class="dist-check-status">24h delay</div></div>
+              </div>
+              <button class="toggle on" onclick="toggleFeature(this,'Spotify distribution');updateDistPreview()"></button>
+            </div>
+            <div class="dist-check-item">
+              <div class="dist-check-left">
+                <div class="dist-check-icon">🎼</div>
+                <div><div class="dist-check-name">Apple Music</div><div class="dist-check-status">24h delay</div></div>
+              </div>
+              <button class="toggle on" onclick="toggleFeature(this,'Apple Music distribution');updateDistPreview()"></button>
+            </div>
+            <div class="dist-check-item">
+              <div class="dist-check-left">
+                <div class="dist-check-icon">☁️</div>
+                <div><div class="dist-check-name">SoundCloud</div><div class="dist-check-status">Instant publish</div></div>
+              </div>
+              <button class="toggle on" onclick="toggleFeature(this,'SoundCloud distribution');updateDistPreview()"></button>
+            </div>
+          </div>
+          <a href="distribution.html" style="display:block;margin-top:1rem;text-align:center;font-size:0.8rem;color:var(--gold)">+ Connect more platforms in Distribution Hub →</a>
+        </div>
+      </div>
+
+    </div><!-- end left col -->
+
+    <!-- RIGHT COLUMN: PREVIEW -->
+    <div class="preview-sidebar">
+      <div class="preview-card">
+        <div class="preview-card-top">
+          <div class="preview-cover" id="previewCoverDiv">🎵</div>
+          <div class="preview-title" id="prev-title">Song Title</div>
+          <div class="preview-artist" id="prev-artist">Artist Name</div>
+          <div class="preview-badges" id="prev-badges">
+            <span class="preview-badge pb-free">Free Stream</span>
+            <span class="preview-badge pb-free">Free Download</span>
+            <span class="preview-badge pb-dist">YouTube</span>
+            <span class="preview-badge pb-dist">Spotify</span>
+            <span class="preview-badge pb-dist">Apple Music</span>
+            <span class="preview-badge pb-dist">SoundCloud</span>
+          </div>
+        </div>
+        <div class="preview-card-body">
+          <div class="prev-row"><span class="prev-key">Release Type</span><span class="prev-val" id="pv-type">Single</span></div>
+          <div class="prev-row"><span class="prev-key">Genre</span><span class="prev-val" id="pv-genre">Afrobeats</span></div>
+          <div class="prev-row"><span class="prev-key">Record Label</span><span class="prev-val" id="pv-label">—</span></div>
+          <div class="prev-row"><span class="prev-key">Publisher</span><span class="prev-val" style="color:var(--gold)">SoundSeal Music<br/>Publishing Platform</span></div>
+          <div class="prev-row"><span class="prev-key">Streaming</span><span class="prev-val" id="pv-stream" style="color:#6DD89A">Free</span></div>
+          <div class="prev-row"><span class="prev-key">Downloads</span><span class="prev-val" id="pv-download" style="color:#6DD89A">Free</span></div>
+          <div class="prev-row"><span class="prev-key">Distributing to</span><span class="prev-val" id="pv-dist">4 platforms</span></div>
+          <div class="prev-row" style="border-bottom:none"><span class="prev-key">Copyright</span><span class="prev-val" style="color:var(--gold)">Auto-generated on publish</span></div>
+        </div>
+      </div>
+
+      <div class="submit-section">
+        <button class="submit-btn" onclick="publishMusic()">
+          🔏 Publish & Register Copyright
+        </button>
+        <div class="submit-note">
+          Publishing will:<br/>
+          ✓ Register your copyright certificate automatically<br/>
+          ✓ Release to all connected platforms<br/>
+          ✓ Make music live on SoundSeal with your chosen access settings
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<!-- SUCCESS OVERLAY -->
+<div class="success-overlay" id="successOverlay">
+  <div class="success-anim">🎉</div>
+  <h2>Your Music is Live!</h2>
+  <p>Your release has been published on SoundSeal, your copyright certificate has been generated, and your music is being distributed to all connected platforms now.</p>
+  <div class="success-dist-row">
+    <div class="succ-plat">▶ YouTube — Live</div>
+    <div class="succ-plat">🎵 Spotify — Processing</div>
+    <div class="succ-plat">🎼 Apple Music — Processing</div>
+    <div class="succ-plat">☁️ SoundCloud — Live</div>
+  </div>
+  <div class="success-actions">
+    <button class="sa-btn sa-primary" onclick="window.location.href='dashboard.html'">Go to Dashboard →</button>
+    <button class="sa-btn sa-outline" onclick="window.location.href='copyright.html'">View Certificate</button>
+    <button class="sa-btn sa-outline" onclick="document.getElementById('successOverlay').classList.remove('show')">Upload Another</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// PREVIEW UPDATE
+function updatePreview(){
+  const title=document.getElementById('songTitle')?.value||'Song Title';
+  const artist=document.getElementById('artistName')?.value||'Artist Name';
+  const label=document.getElementById('labelName')?.value||'—';
+  const type=document.getElementById('releaseType')?.value||'Single';
+  const genre=document.getElementById('genre')?.value||'Afrobeats';
+  const featured=document.getElementById('featured')?.value;
+  document.getElementById('prev-title').textContent=title+(featured?` (${featured})`:'')||'Song Title';
+  document.getElementById('prev-artist').textContent=artist||'Artist Name';
+  document.getElementById('pv-type').textContent=type;
+  document.getElementById('pv-genre').textContent=genre;
+  document.getElementById('pv-label').textContent=label;
+}
+function toggleTrackList(){
+  const type=document.getElementById('releaseType')?.value;
+  const el=document.getElementById('track-overrides');
+  if(el) el.style.display=(type==='Album'||type==='EP')?'block':'none';
+}
+
+// ACCESS TAB
+function setAccessTab(el, id){
+  document.querySelectorAll('.access-tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.querySelectorAll('.access-info').forEach(i=>i.style.display='none');
+  const info=document.getElementById(id+'-info');
+  if(info) info.style.display='block';
+  const streamMap={
+    'stream-free':'Free',
+    'stream-premium':'Premium Only',
+    'stream-preview':'Preview (30s free)'
+  };
+  const el2=document.getElementById('pv-stream');
+  if(el2){
+    el2.textContent=streamMap[id]||'Free';
+    el2.style.color=id==='stream-free'?'#6DD89A':id==='stream-premium'?'var(--gold)':'#80AADE';
+  }
+}
+
+// PRICE MODE
+function selectPriceMode(mode){
+  document.querySelectorAll('.price-mode-card').forEach(c=>c.classList.remove('selected'));
+  document.getElementById('pm-'+mode)?.classList.add('selected');
+  document.querySelectorAll('.price-input-group').forEach(g=>{g.classList.remove('visible')});
+  if(mode==='paid') document.getElementById('pg-paid')?.classList.add('visible');
+  if(mode==='freepaid') document.getElementById('pg-freepaid')?.classList.add('visible');
+  const dlMap={free:'Free Download',paid:'Paid',freepaid:'Name Your Price',nodownload:'No Downloads'};
+  const dlColors={free:'#6DD89A',paid:'var(--gold-light)',freepaid:'var(--gold)',nodownload:'var(--text-dim)'};
+  const el=document.getElementById('pv-download');
+  if(el){el.textContent=dlMap[mode];el.style.color=dlColors[mode];}
+}
+
+// TOGGLE
+function toggleFeature(btn, label){
+  const isOn=btn.classList.contains('on');
+  btn.classList.toggle('on',!isOn);
+  btn.classList.toggle('off',isOn);
+  showToast(`${label} ${!isOn?'enabled':'disabled'}`);
+}
+function toggleExplicit(btn){
+  // just UI
+}
+
+// DIST PREVIEW
+function updateDistPreview(){
+  const count=document.querySelectorAll('#dist-checklist .toggle.on').length;
+  const el=document.getElementById('pv-dist');
+  if(el) el.textContent=count+' platform'+(count!==1?'s':'');
+}
+
+// FILE HANDLING
+function dragOver(e){e.preventDefault();document.getElementById('dropzone').classList.add('drag-over')}
+function dragLeave(){document.getElementById('dropzone').classList.remove('drag-over')}
+function dropFile(e){
+  e.preventDefault();dragLeave();
+  const file=e.dataTransfer.files[0];
+  if(file) showFileSelected(file.name);
+}
+function fileSelected(e){if(e.target.files[0]) showFileSelected(e.target.files[0].name)}
+function showFileSelected(name){
+  document.getElementById('dz-icon').textContent='✓';
+  document.getElementById('dz-title').textContent=name;
+  document.getElementById('dz-title').style.color='var(--green)';
+  document.getElementById('dz-sub').textContent='Audio file ready — looking good!';
+  document.getElementById('dropzone').style.borderColor='rgba(76,175,122,0.4)';
+  showToast('Audio file loaded: '+name);
+}
+
+// COVER PREVIEW
+function previewCover(e){
+  const file=e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    const inner=document.getElementById('coverPreviewInner');
+    inner.innerHTML=`<img src="${ev.target.result}" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"/>`;
+    document.getElementById('previewCoverDiv').innerHTML=`<img src="${ev.target.result}" style="width:100%;height:100%;object-fit:cover"/>`;
+    document.getElementById('previewCoverDiv').textContent='';
+  };
+  reader.readAsDataURL(file);
+}
+
+// PUBLISH
+function publishMusic(){
+  const title=document.getElementById('songTitle')?.value;
+  const artist=document.getElementById('artistName')?.value;
+  if(!title||!artist){showToast('⚠ Please enter at least a Song Title and Artist Name');return}
+  document.getElementById('successOverlay').classList.add('show');
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.innerHTML=msg;t.classList.add('show');
+  clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),3000);
+}
+</script>
+</body>
+</html>

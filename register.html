@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SoundSeal — Create Your Artist Account</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --gold:#C9A84C;--gold-light:#E8C97A;--gold-dark:#8B6B20;
+  --black:#070708;--deep:#0E0E10;--surface:#16161A;--surface2:#1E1E24;
+  --border:#2A2A32;--text:#F4F0E8;--text-muted:#9A9490;--text-dim:#5A5658;
+  --green:#4CAF7A;--red:#C94C4C;
+}
+body{background:var(--black);color:var(--text);font-family:'Outfit',sans-serif;font-size:16px;line-height:1.6;min-height:100vh}
+a{color:inherit;text-decoration:none}
+
+/* LAYOUT */
+.page{display:grid;grid-template-columns:420px 1fr;min-height:100vh}
+@media(max-width:900px){.page{grid-template-columns:1fr}.side-panel{display:none}}
+
+/* SIDE PANEL */
+.side-panel{
+  background:var(--deep);
+  border-right:1px solid var(--border);
+  padding:3rem 2.5rem;
+  display:flex;flex-direction:column;
+  position:sticky;top:0;height:100vh;overflow:hidden;
+}
+.side-logo{
+  font-family:'Playfair Display',serif;
+  font-size:1.5rem;font-weight:700;color:var(--gold);
+  margin-bottom:3rem;
+  display:flex;align-items:center;gap:8px;
+}
+.side-logo .dot{width:9px;height:9px;border-radius:50%;background:var(--gold)}
+.side-panel h2{
+  font-family:'Playfair Display',serif;
+  font-size:1.9rem;font-weight:700;
+  line-height:1.2;margin-bottom:1rem;
+}
+.side-panel h2 em{font-style:normal;color:var(--gold)}
+.side-panel > p{font-size:0.9rem;color:var(--text-muted);margin-bottom:2.5rem}
+
+/* STEP PROGRESS */
+.step-list{display:grid;gap:0}
+.step-item{
+  display:flex;align-items:flex-start;gap:14px;
+  padding:1rem 0;
+  border-bottom:1px solid rgba(255,255,255,0.04);
+  cursor:pointer;
+}
+.step-item:last-child{border-bottom:none}
+.step-num{
+  width:28px;height:28px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:0.75rem;font-weight:700;flex-shrink:0;
+  border:1.5px solid var(--border);
+  color:var(--text-dim);
+  transition:all .2s;
+}
+.step-item.active .step-num{background:var(--gold);border-color:var(--gold);color:var(--black)}
+.step-item.done .step-num{background:var(--green);border-color:var(--green);color:var(--black)}
+.step-item.done .step-num::before{content:'✓'}
+.step-label{padding-top:4px}
+.step-label .name{font-size:0.9rem;font-weight:600;color:var(--text-muted);transition:color .2s}
+.step-label .desc{font-size:0.78rem;color:var(--text-dim)}
+.step-item.active .step-label .name{color:var(--text)}
+.side-bottom{margin-top:auto;font-size:0.78rem;color:var(--text-dim)}
+.side-bottom a{color:var(--gold)}
+
+/* MAIN CONTENT */
+.main-content{
+  padding:3rem 4rem;
+  display:flex;flex-direction:column;
+  max-width:680px;
+}
+@media(max-width:1200px){.main-content{padding:2rem 2rem}}
+
+.top-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:3rem}
+.back-btn{
+  display:flex;align-items:center;gap:6px;
+  font-size:0.85rem;color:var(--text-muted);cursor:pointer;
+  transition:color .2s;
+  background:none;border:none;font-family:'Outfit',sans-serif;
+}
+.back-btn:hover{color:var(--text)}
+.progress-bar{
+  flex:1;max-width:200px;margin:0 1.5rem;
+  height:4px;background:var(--surface2);border-radius:100px;overflow:hidden;
+}
+.progress-fill{height:100%;background:var(--gold);transition:width .4s ease;border-radius:100px}
+.step-counter{font-size:0.8rem;color:var(--text-muted)}
+
+/* STEP PANELS */
+.step-panel{display:none}
+.step-panel.active{display:block;animation:fadeIn .4s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+.step-title{
+  font-family:'Playfair Display',serif;
+  font-size:1.8rem;font-weight:700;margin-bottom:0.5rem;
+}
+.step-sub{font-size:0.9rem;color:var(--text-muted);margin-bottom:2rem;max-width:460px}
+
+/* FORM ELEMENTS */
+.form-grid{display:grid;gap:1.2rem}
+.form-row{display:grid;gap:0.4rem}
+.form-row-2{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem}
+label{font-size:0.75rem;font-weight:600;letter-spacing:0.09em;color:var(--text-dim);text-transform:uppercase}
+input[type=text],input[type=email],input[type=password],input[type=tel],input[type=date],select,textarea{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:0.8rem 1rem;
+  color:var(--text);
+  font-size:0.92rem;
+  font-family:'Outfit',sans-serif;
+  width:100%;
+  transition:border-color .2s,box-shadow .2s;
+  -webkit-appearance:none;
+}
+input:focus,select:focus,textarea:focus{
+  outline:none;border-color:rgba(201,168,76,0.5);
+  box-shadow:0 0 0 3px rgba(201,168,76,0.08);
+}
+input::placeholder,textarea::placeholder{color:var(--text-dim)}
+select option{background:var(--deep)}
+textarea{resize:vertical;min-height:90px}
+.input-hint{font-size:0.75rem;color:var(--text-dim);margin-top:3px}
+.input-error{font-size:0.75rem;color:#E08080;margin-top:3px;display:none}
+
+/* GENRE TAGS */
+.genre-tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:0.3rem}
+.genre-tag{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:100px;
+  padding:6px 14px;
+  font-size:0.82rem;font-weight:500;
+  cursor:pointer;transition:all .2s;
+  color:var(--text-muted);
+}
+.genre-tag:hover{border-color:rgba(201,168,76,0.4);color:var(--text)}
+.genre-tag.selected{background:rgba(201,168,76,0.12);border-color:var(--gold);color:var(--gold)}
+
+/* PLAN SELECTOR */
+.plan-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:0.5rem}
+.plan-opt{
+  border:1.5px solid var(--border);border-radius:12px;
+  padding:1.2rem;cursor:pointer;transition:all .2s;
+  position:relative;
+}
+.plan-opt:hover{border-color:rgba(201,168,76,0.3)}
+.plan-opt.selected{border-color:var(--gold);background:rgba(201,168,76,0.05)}
+.plan-opt.popular::before{
+  content:'POPULAR';
+  position:absolute;top:-11px;left:50%;transform:translateX(-50%);
+  background:var(--gold);color:var(--black);
+  font-size:0.62rem;font-weight:700;letter-spacing:0.08em;
+  padding:3px 10px;border-radius:100px;
+}
+.plan-opt .p-name{font-size:0.75rem;font-weight:700;letter-spacing:0.1em;color:var(--text-dim);text-transform:uppercase;margin-bottom:0.4rem}
+.plan-opt .p-price{font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:700;margin-bottom:0.3rem}
+.plan-opt .p-price sub{font-size:0.75rem;font-weight:400;color:var(--text-muted)}
+.plan-opt .p-feat{font-size:0.78rem;color:var(--text-muted)}
+.plan-check{
+  position:absolute;top:10px;right:10px;
+  width:20px;height:20px;border-radius:50%;
+  background:var(--gold);
+  display:none;align-items:center;justify-content:center;
+  font-size:0.65rem;color:var(--black);font-weight:700;
+}
+.plan-opt.selected .plan-check{display:flex}
+
+/* AVATAR UPLOAD */
+.avatar-upload{
+  display:flex;align-items:center;gap:1.5rem;margin-top:0.5rem;
+}
+.avatar-preview{
+  width:80px;height:80px;border-radius:50%;
+  background:var(--surface2);
+  border:2px dashed var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.6rem;cursor:pointer;transition:border-color .2s;
+  flex-shrink:0;overflow:hidden;
+}
+.avatar-preview:hover{border-color:var(--gold)}
+.avatar-preview img{width:100%;height:100%;object-fit:cover}
+.avatar-actions{display:grid;gap:0.5rem}
+.btn-upload{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:8px;padding:0.5rem 1rem;
+  font-size:0.83rem;font-weight:500;
+  cursor:pointer;color:var(--text);font-family:'Outfit',sans-serif;
+  transition:border-color .2s;
+}
+.btn-upload:hover{border-color:rgba(201,168,76,0.4)}
+
+/* SOCIAL INPUTS */
+.social-row{display:flex;align-items:center;gap:10px}
+.social-icon{
+  width:36px;height:36px;border-radius:8px;
+  background:var(--surface2);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1rem;flex-shrink:0;
+}
+.social-row input{flex:1}
+
+/* PAYMENT FORM */
+.card-input-wrap{position:relative}
+.card-input-wrap input{padding-right:50px}
+.card-type{
+  position:absolute;right:12px;top:50%;transform:translateY(-50%);
+  font-size:1.2rem;
+}
+.payment-secure{
+  display:flex;align-items:center;gap:8px;
+  font-size:0.78rem;color:var(--text-dim);
+  margin-top:1rem;
+}
+
+/* CHECKBOX */
+.check-row{
+  display:flex;align-items:flex-start;gap:10px;
+  font-size:0.85rem;color:var(--text-muted);
+  cursor:pointer;
+}
+.check-row input[type=checkbox]{
+  width:18px;height:18px;flex-shrink:0;margin-top:2px;
+  accent-color:var(--gold);
+  cursor:pointer;background:var(--surface);border:1px solid var(--border);
+}
+.check-row a{color:var(--gold)}
+
+/* NAV BUTTONS */
+.step-nav{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-top:2.5rem;padding-top:1.5rem;
+  border-top:1px solid var(--border);
+}
+.btn-next{
+  background:var(--gold);color:var(--black);
+  border:none;border-radius:10px;
+  padding:0.85rem 2.2rem;
+  font-size:0.95rem;font-weight:700;
+  font-family:'Outfit',sans-serif;
+  cursor:pointer;transition:all .2s;
+  display:flex;align-items:center;gap:8px;
+}
+.btn-next:hover{background:var(--gold-light);transform:translateY(-1px)}
+.btn-prev{
+  background:transparent;border:1px solid var(--border);
+  color:var(--text-muted);border-radius:10px;
+  padding:0.85rem 1.6rem;font-size:0.9rem;font-weight:500;
+  font-family:'Outfit',sans-serif;cursor:pointer;transition:all .2s;
+}
+.btn-prev:hover{border-color:rgba(201,168,76,0.3);color:var(--text)}
+.btn-prev:disabled{opacity:0.3;pointer-events:none}
+
+/* SUCCESS SCREEN */
+.success-screen{text-align:center;padding:3rem 0;display:none}
+.success-icon{
+  width:80px;height:80px;border-radius:50%;
+  background:rgba(76,175,122,0.12);border:2px solid rgba(76,175,122,0.4);
+  display:flex;align-items:center;justify-content:center;
+  font-size:2rem;margin:0 auto 1.5rem;
+}
+.success-screen h2{
+  font-family:'Playfair Display',serif;
+  font-size:2rem;font-weight:700;margin-bottom:0.8rem;
+}
+.success-screen p{color:var(--text-muted);max-width:400px;margin:0 auto 2rem}
+.cert-preview{
+  background:var(--surface);border:1px solid rgba(201,168,76,0.2);
+  border-radius:12px;padding:1.5rem;margin:1.5rem auto;
+  max-width:420px;text-align:left;
+  border-top:3px solid var(--gold);
+}
+.cert-id-line{
+  font-size:0.75rem;color:var(--text-dim);font-family:monospace;
+  background:var(--surface2);padding:6px 10px;border-radius:6px;
+  margin-top:0.8rem;
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- SIDE PANEL -->
+  <aside class="side-panel">
+    <div class="side-logo"><span class="dot"></span>SoundSeal</div>
+    <h2>Protect Your Music.<br/><em>Own Your Legacy.</em></h2>
+    <p>Set up your artist account in 5 easy steps. Your copyright certificate is issued automatically on completion.</p>
+    <div class="step-list">
+      <div class="step-item active" id="nav-1">
+        <div class="step-num">1</div>
+        <div class="step-label"><div class="name">Account Details</div><div class="desc">Your login credentials</div></div>
+      </div>
+      <div class="step-item" id="nav-2">
+        <div class="step-num">2</div>
+        <div class="step-label"><div class="name">Artist Profile</div><div class="desc">Name, genre, bio, photo</div></div>
+      </div>
+      <div class="step-item" id="nav-3">
+        <div class="step-num">3</div>
+        <div class="step-label"><div class="name">Label & Rights</div><div class="desc">Record label details</div></div>
+      </div>
+      <div class="step-item" id="nav-4">
+        <div class="step-num">4</div>
+        <div class="step-label"><div class="name">Choose Plan</div><div class="desc">Select your subscription</div></div>
+      </div>
+      <div class="step-item" id="nav-5">
+        <div class="step-num">5</div>
+        <div class="step-label"><div class="name">Payment</div><div class="desc">Secure checkout</div></div>
+      </div>
+    </div>
+    <div class="side-bottom">
+      Already have an account? <a href="#">Sign in here</a><br/><br/>
+      🔒 256-bit encrypted. Your data is safe.
+    </div>
+  </aside>
+
+  <!-- MAIN FORM -->
+  <main class="main-content">
+    <div class="top-bar">
+      <button class="back-btn" id="backBtn" onclick="prevStep()" disabled>← Back</button>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:20%"></div></div>
+      <div class="step-counter" id="stepCounter">Step 1 of 5</div>
+    </div>
+
+    <!-- STEP 1: ACCOUNT -->
+    <div class="step-panel active" id="step-1">
+      <div class="step-title">Create Your Account</div>
+      <div class="step-sub">Your login details for the SoundSeal platform. Use a real email — your copyright certificates are sent here.</div>
+      <div class="form-grid">
+        <div class="form-row-2">
+          <div class="form-row">
+            <label>First Name</label>
+            <input type="text" id="fname" placeholder="Thabo"/>
+          </div>
+          <div class="form-row">
+            <label>Last Name</label>
+            <input type="text" id="lname" placeholder="Nkosi"/>
+          </div>
+        </div>
+        <div class="form-row">
+          <label>Email Address</label>
+          <input type="email" id="email" placeholder="thabo@email.com"/>
+          <div class="input-hint">This becomes your login and receives your certificate</div>
+        </div>
+        <div class="form-row">
+          <label>Phone Number</label>
+          <input type="tel" id="phone" placeholder="+27 82 000 0000"/>
+        </div>
+        <div class="form-row">
+          <label>Password</label>
+          <input type="password" id="password" placeholder="Minimum 8 characters"/>
+        </div>
+        <div class="form-row">
+          <label>Confirm Password</label>
+          <input type="password" id="password2" placeholder="Repeat your password"/>
+        </div>
+        <div class="form-row">
+          <label>Country</label>
+          <select id="country">
+            <option>South Africa</option>
+            <option>Nigeria</option>
+            <option>Kenya</option>
+            <option>Ghana</option>
+            <option>Zimbabwe</option>
+            <option>United Kingdom</option>
+            <option>United States</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="check-row">
+          <input type="checkbox" id="terms"/>
+          <label for="terms" style="text-transform:none;letter-spacing:0;font-size:0.85rem;cursor:pointer">I agree to SoundSeal's <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a></label>
+        </div>
+      </div>
+      <div class="step-nav">
+        <button class="btn-prev" disabled>Back</button>
+        <button class="btn-next" onclick="nextStep()">Continue →</button>
+      </div>
+    </div>
+
+    <!-- STEP 2: ARTIST PROFILE -->
+    <div class="step-panel" id="step-2">
+      <div class="step-title">Your Artist Profile</div>
+      <div class="step-sub">This is your public face on SoundSeal. Make it compelling — it shows on Google search results too.</div>
+      <div class="form-grid">
+        <div class="form-row">
+          <label>Artist / Stage Name</label>
+          <input type="text" id="artistname" placeholder="e.g. DJ Kali, Lebo M, The Voice"/>
+          <div class="input-hint">This is your public name shown on all copyright documents</div>
+        </div>
+        <div class="form-row">
+          <label>Profile Photo / Artist Image</label>
+          <div class="avatar-upload">
+            <div class="avatar-preview" id="avatarPreview" onclick="document.getElementById('avatarInput').click()">🎵</div>
+            <div class="avatar-actions">
+              <input type="file" id="avatarInput" accept="image/*" style="display:none" onchange="previewAvatar(event)"/>
+              <button class="btn-upload" onclick="document.getElementById('avatarInput').click()">Upload Photo</button>
+              <div style="font-size:0.75rem;color:var(--text-dim)">JPG, PNG. Recommended 400×400px</div>
+            </div>
+          </div>
+        </div>
+        <div class="form-row">
+          <label>Music Genre(s)</label>
+          <div class="genre-tags">
+            <span class="genre-tag" onclick="toggleGenre(this)">Afrobeats</span>
+            <span class="genre-tag" onclick="toggleGenre(this)">Hip-Hop</span>
+            <span class="genre-tag" onclick="toggleGenre(this)">R&B / Soul</span>
+            <span class="genre-tag" onclick="toggleGenre(this)">Gospel</span>
+            <span class="genre-tag" onclick="toggleGenre(this)">Amapiano</span>
+            <span class="genre-tag" onclick="toggleGenre(this)">Kwaito</span>
+            <span class="genre-tag" onclick="toggleGenre(this)">Pop</span>
+            <span class="genre-tag" onclick="toggleGenre(this)">Electronic</span>
+            <span class="genre-tag" onclick="toggleGenre(this)">Jazz</span>
+            <span class="genre-tag" onclick="toggleGenre(this)">Classical</span>
+            <span class="genre-tag" onclick="toggleGenre(this)">Reggae</span>
+            <span class="genre-tag" onclick="toggleGenre(this)">Drill</span>
+          </div>
+        </div>
+        <div class="form-row">
+          <label>Artist Bio</label>
+          <textarea id="bio" placeholder="Write a short, powerful bio (2–4 sentences). This is your pitch to the world — venues, fans, labels."></textarea>
+        </div>
+        <div class="form-row">
+          <label>City / Province</label>
+          <input type="text" id="city" placeholder="e.g. Johannesburg, Gauteng"/>
+        </div>
+        <div class="form-row">
+          <label>Social Media Links (Optional)</label>
+          <div style="display:grid;gap:8px;margin-top:0.3rem">
+            <div class="social-row">
+              <div class="social-icon">📺</div>
+              <input type="text" placeholder="YouTube channel URL"/>
+            </div>
+            <div class="social-row">
+              <div class="social-icon">📸</div>
+              <input type="text" placeholder="Instagram profile URL"/>
+            </div>
+            <div class="social-row">
+              <div class="social-icon">🎵</div>
+              <input type="text" placeholder="TikTok profile URL"/>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="step-nav">
+        <button class="btn-prev" onclick="prevStep()">← Back</button>
+        <button class="btn-next" onclick="nextStep()">Continue →</button>
+      </div>
+    </div>
+
+    <!-- STEP 3: LABEL & RIGHTS -->
+    <div class="step-panel" id="step-3">
+      <div class="step-title">Label & Rights Details</div>
+      <div class="step-sub">These details are printed on every copyright certificate issued under your account. If you are independent (no label), write "Independent Artist".</div>
+      <div class="form-grid">
+        <div class="form-row">
+          <label>Record Label Name</label>
+          <input type="text" id="label" placeholder="e.g. Blackwave Records / Independent Artist"/>
+          <div class="input-hint">Appears on all your copyright certificates</div>
+        </div>
+        <div class="form-row">
+          <label>Publisher</label>
+          <input type="text" value="SoundSeal Music Publishing Platform" readonly style="background:rgba(201,168,76,0.05);color:var(--gold);cursor:default"/>
+          <div class="input-hint">All music published through SoundSeal is covered under this publisher name</div>
+        </div>
+        <div class="form-row">
+          <label>PRO / Collection Society (Optional)</label>
+          <select>
+            <option value="">None / Not registered</option>
+            <option>SAMRO (South Africa)</option>
+            <option>ASCAP (USA)</option>
+            <option>BMI (USA)</option>
+            <option>PRS (UK)</option>
+            <option>SOCAN (Canada)</option>
+            <option>MCSK (Kenya)</option>
+            <option>COSON (Nigeria)</option>
+            <option>Other</option>
+          </select>
+          <div class="input-hint">Your Performing Rights Organisation for royalty collection</div>
+        </div>
+        <div class="form-row">
+          <label>IPI / CAE Number (Optional)</label>
+          <input type="text" placeholder="Your composer/publisher IPI number"/>
+        </div>
+        <div class="form-row">
+          <label>Copyright Territory</label>
+          <select>
+            <option>Worldwide — All Rights Reserved</option>
+            <option>Africa Only</option>
+            <option>Southern Africa</option>
+            <option>Custom Territory</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>YouTube Channel (For Auto-Sync)</label>
+          <input type="text" id="youtube" placeholder="https://youtube.com/@yourchannel"/>
+          <div class="input-hint">Connect your YouTube to auto-publish music when you release on SoundSeal</div>
+        </div>
+        <div class="check-row">
+          <input type="checkbox" id="rights"/>
+          <label for="rights" style="text-transform:none;letter-spacing:0;font-size:0.85rem;cursor:pointer">I confirm I own full rights to the music I will register on SoundSeal and have authority to register it for copyright</label>
+        </div>
+      </div>
+      <div class="step-nav">
+        <button class="btn-prev" onclick="prevStep()">← Back</button>
+        <button class="btn-next" onclick="nextStep()">Continue →</button>
+      </div>
+    </div>
+
+    <!-- STEP 4: PLAN -->
+    <div class="step-panel" id="step-4">
+      <div class="step-title">Choose Your Plan</div>
+      <div class="step-sub">Start free or go all-in with the Artist plan. You can upgrade anytime. All plans include your official copyright certificate.</div>
+      <div class="plan-cards">
+        <div class="plan-opt" id="plan-free" onclick="selectPlan('free')">
+          <div class="plan-check">✓</div>
+          <div class="p-name">Starter</div>
+          <div class="p-price">Free<sub>/mo</sub></div>
+          <div class="p-feat">3 songs/month<br/>Basic profile<br/>Copyright cert</div>
+        </div>
+        <div class="plan-opt popular selected" id="plan-artist" onclick="selectPlan('artist')">
+          <div class="plan-check">✓</div>
+          <div class="p-name">Artist</div>
+          <div class="p-price">R149<sub>/mo</sub></div>
+          <div class="p-feat">Unlimited songs<br/>YouTube sync<br/>Booking system</div>
+        </div>
+        <div class="plan-opt" id="plan-label" onclick="selectPlan('label')">
+          <div class="plan-check">✓</div>
+          <div class="p-name">Pro Label</div>
+          <div class="p-price">R499<sub>/mo</sub></div>
+          <div class="p-feat">20 artists<br/>Label dashboard<br/>API access</div>
+        </div>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin-top:2rem">
+        <div style="font-size:0.8rem;font-weight:600;letter-spacing:0.08em;color:var(--text-dim);text-transform:uppercase;margin-bottom:1rem">All plans include:</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.7rem">
+          <div style="display:flex;gap:8px;align-items:flex-start;font-size:0.85rem"><span style="color:var(--gold)">✓</span> Official copyright certificate</div>
+          <div style="display:flex;gap:8px;align-items:flex-start;font-size:0.85rem"><span style="color:var(--gold)">✓</span> Global artist discovery</div>
+          <div style="display:flex;gap:8px;align-items:flex-start;font-size:0.85rem"><span style="color:var(--gold)">✓</span> Artist profile page</div>
+          <div style="display:flex;gap:8px;align-items:flex-start;font-size:0.85rem"><span style="color:var(--gold)">✓</span> Record label included</div>
+          <div style="display:flex;gap:8px;align-items:flex-start;font-size:0.85rem"><span style="color:var(--gold)">✓</span> SEO-optimised profile</div>
+          <div style="display:flex;gap:8px;align-items:flex-start;font-size:0.85rem"><span style="color:var(--gold)">✓</span> 24/7 platform support</div>
+        </div>
+      </div>
+      <div class="step-nav">
+        <button class="btn-prev" onclick="prevStep()">← Back</button>
+        <button class="btn-next" onclick="nextStep()">Continue →</button>
+      </div>
+    </div>
+
+    <!-- STEP 5: PAYMENT -->
+    <div class="step-panel" id="step-5">
+      <div class="step-title">Secure Payment</div>
+      <div class="step-sub">Your payment is encrypted and processed securely via PayFast. SoundSeal never stores your card details.</div>
+      <div id="freeNotice" style="display:none;background:rgba(76,175,122,0.08);border:1px solid rgba(76,175,122,0.25);border-radius:10px;padding:1.2rem;margin-bottom:1.5rem;font-size:0.9rem;color:#6DD89A">
+        🎉 You selected the Free plan — no payment needed! Click "Complete Registration" to finish.
+      </div>
+      <div id="payForm">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem">
+          <div>
+            <div style="font-size:0.8rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.08em">Selected Plan</div>
+            <div style="font-size:1rem;font-weight:600;margin-top:2px" id="selectedPlanDisplay">Artist Plan — R149/month</div>
+          </div>
+          <button onclick="prevStep()" style="font-size:0.8rem;color:var(--gold);background:none;border:none;cursor:pointer;font-family:'Outfit',sans-serif">Change</button>
+        </div>
+        <div class="form-grid">
+          <div class="form-row">
+            <label>Full Name on Card</label>
+            <input type="text" placeholder="As it appears on your card"/>
+          </div>
+          <div class="form-row">
+            <label>Card Number</label>
+            <div class="card-input-wrap">
+              <input type="text" placeholder="0000  0000  0000  0000" maxlength="19" id="cardnum" oninput="formatCard(this)"/>
+              <div class="card-type" id="cardType">💳</div>
+            </div>
+          </div>
+          <div class="form-row-2">
+            <div class="form-row">
+              <label>Expiry Date</label>
+              <input type="text" placeholder="MM / YY" maxlength="7"/>
+            </div>
+            <div class="form-row">
+              <label>CVV</label>
+              <input type="text" placeholder="000" maxlength="4"/>
+            </div>
+          </div>
+          <div class="form-row">
+            <label>Billing Address</label>
+            <input type="text" placeholder="Street address"/>
+          </div>
+          <div class="payment-secure">
+            🔒 256-bit SSL encryption — Powered by PayFast &amp; Stripe
+          </div>
+          <div class="check-row">
+            <input type="checkbox" id="savecard"/>
+            <label for="savecard" style="text-transform:none;letter-spacing:0;cursor:pointer">Save this card for future renewals</label>
+          </div>
+        </div>
+      </div>
+      <div class="step-nav">
+        <button class="btn-prev" onclick="prevStep()">← Back</button>
+        <button class="btn-next" id="finishBtn" onclick="completeRegistration()" style="background:var(--green);padding:0.85rem 2rem">Complete Registration ✓</button>
+      </div>
+    </div>
+
+    <!-- SUCCESS -->
+    <div class="success-screen" id="successScreen">
+      <div class="success-icon">🎉</div>
+      <h2>Welcome to SoundSeal!</h2>
+      <p>Your artist account is live. Your first copyright certificate has been issued and sent to your email.</p>
+      <div class="cert-preview">
+        <div style="font-size:0.7rem;color:var(--text-dim);letter-spacing:0.1em;margin-bottom:0.5rem">CERTIFICATE OF REGISTRATION</div>
+        <div style="font-size:1rem;font-weight:600;margin-bottom:0.3rem" id="certArtistName">Artist Name</div>
+        <div style="font-size:0.82rem;color:var(--text-muted)">Published under SoundSeal Music Publishing Platform</div>
+        <div class="cert-id-line" id="certId">SS-2025-REG-00000000</div>
+      </div>
+      <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
+        <a href="dashboard.html" style="background:var(--gold);color:var(--black);padding:0.85rem 2rem;border-radius:10px;font-weight:700;font-size:0.95rem">Go to Dashboard →</a>
+        <button onclick="window.print()" style="background:transparent;border:1px solid var(--border);color:var(--text);padding:0.85rem 1.5rem;border-radius:10px;font-size:0.9rem;font-weight:500;cursor:pointer;font-family:'Outfit',sans-serif">Download Certificate</button>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+let currentStep=1;const totalSteps=5;let selectedPlan='artist';
+const progress=[20,40,60,80,100];
+function nextStep(){
+  if(currentStep<totalSteps){
+    setStep(currentStep+1);
+  }
+}
+function prevStep(){
+  if(currentStep>1) setStep(currentStep-1);
+}
+function setStep(n){
+  document.getElementById('step-'+currentStep)?.classList.remove('active');
+  document.querySelectorAll('.step-item').forEach((el,i)=>{
+    el.classList.remove('active');
+    if(i+1<n) el.classList.add('done');
+    else el.classList.remove('done');
+  });
+  currentStep=n;
+  document.getElementById('step-'+n)?.classList.add('active');
+  document.getElementById('nav-'+n)?.classList.add('active');
+  document.getElementById('progressFill').style.width=progress[n-1]+'%';
+  document.getElementById('stepCounter').textContent='Step '+n+' of '+totalSteps;
+  document.getElementById('backBtn').disabled=n===1;
+  if(n===5) updatePayStep();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function toggleGenre(el){el.classList.toggle('selected')}
+function selectPlan(p){
+  selectedPlan=p;
+  document.querySelectorAll('.plan-opt').forEach(el=>el.classList.remove('selected'));
+  document.getElementById('plan-'+p)?.classList.add('selected');
+}
+function updatePayStep(){
+  const isFree=selectedPlan==='free';
+  document.getElementById('freeNotice').style.display=isFree?'block':'none';
+  document.getElementById('payForm').style.display=isFree?'none':'block';
+  const plans={free:'Free Plan — No charge',artist:'Artist Plan — R149/month',label:'Pro Label Plan — R499/month'};
+  document.getElementById('selectedPlanDisplay').textContent=plans[selectedPlan]||'';
+  document.getElementById('finishBtn').textContent=isFree?'Complete Registration ✓':'Complete & Pay ✓';
+}
+function formatCard(input){
+  let v=input.value.replace(/\s+/g,'').replace(/[^0-9]/gi,'');
+  let matches=v.match(/\d{4,16}/g);
+  let match=matches&&matches[0]||'';
+  let parts=[];
+  for(let i=0,len=match.length;i<len;i+=4) parts.push(match.substring(i,i+4));
+  input.value=parts.length?parts.join('  '):v;
+  const ct=document.getElementById('cardType');
+  ct.textContent=v.startsWith('4')?'💙':v.startsWith('5')?'❤️':'💳';
+}
+function previewAvatar(e){
+  const file=e.target.files[0];
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    const prev=document.getElementById('avatarPreview');
+    prev.innerHTML=`<img src="${ev.target.result}" alt="avatar"/>`;
+  };
+  reader.readAsDataURL(file);
+}
+function completeRegistration(){
+  const name=document.getElementById('artistname')?.value||'Your Artist Name';
+  const id='SS-2025-REG-'+Math.floor(Math.random()*90000000+10000000);
+  document.getElementById('certArtistName').textContent=name;
+  document.getElementById('certId').textContent=id;
+  document.getElementById('step-5').classList.remove('active');
+  document.getElementById('successScreen').style.display='block';
+  document.querySelector('.top-bar').style.display='none';
+  document.querySelectorAll('.step-item').forEach(el=>{el.classList.remove('active');el.classList.add('done')});
+}
+</script>
+</body>
+</html>
